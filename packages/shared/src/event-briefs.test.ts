@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canTransitionEventBriefAdminStatus,
   canTransitionEventBriefStatus,
   eventBriefCreateInputSchema,
   eventBriefListQuerySchema,
@@ -110,5 +111,14 @@ describe("event brief contracts", () => {
     expect(canTransitionEventBriefStatus("submitted", "withdrawn")).toBe(true);
     expect(canTransitionEventBriefStatus("withdrawn", "submitted")).toBe(false);
     expect(canTransitionEventBriefStatus("submitted", "draft")).toBe(false);
+    expect(canTransitionEventBriefAdminStatus("new", "in_review")).toBe(true);
+    expect(canTransitionEventBriefAdminStatus("new", "closed")).toBe(true);
+    expect(canTransitionEventBriefAdminStatus("in_review", "closed")).toBe(
+      true,
+    );
+    expect(canTransitionEventBriefAdminStatus("in_review", "new")).toBe(false);
+    expect(canTransitionEventBriefAdminStatus("closed", "in_review")).toBe(
+      false,
+    );
   });
 });

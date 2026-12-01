@@ -1,7 +1,11 @@
 import {
+  adminEventBriefListResponseSchema,
+  adminEventBriefStatusInputSchema,
   eventBriefCreateResultSchema,
   eventBriefDtoSchema,
   eventBriefListResponseSchema,
+  type AdminEventBriefListQuery,
+  type EventBriefAdminStatus,
   type EventBriefCreateInput,
   type EventBriefDto,
   type EventBriefListQuery,
@@ -125,6 +129,50 @@ export async function listEventBriefs(
     signal,
   });
   return readResponse(response, eventBriefListResponseSchema);
+}
+
+export async function listAdminEventBriefs(
+  query: AdminEventBriefListQuery,
+  signal?: AbortSignal,
+) {
+  const params = new URLSearchParams({
+    page: String(query.page),
+    pageSize: String(query.pageSize),
+  });
+  if (query.adminStatus) params.set("adminStatus", query.adminStatus);
+  const response = await fetch(
+    `/api/v1/admin/event-briefs?${params.toString()}`,
+    {
+      credentials: "same-origin",
+      headers: { Accept: "application/json" },
+      signal,
+    },
+  );
+  return readResponse(response, adminEventBriefListResponseSchema);
+}
+
+export async function updateAdminEventBriefStatus(
+  briefId: string,
+  status: EventBriefAdminStatus,
+) {
+  const input = adminEventBriefStatusInputSchema.parse({ status });
+  return mutate(
+    `/api/v1/admin/event-briefs/${encodeURIComponent(briefId)}/status`,
+    "POST",
+    input,
+    {
+      parse(value: unknown) {
+        if (
+          typeof value !== "object" ||
+          value === null ||
+          !("eventBrief" in value)
+        ) {
+          throw new Error("Missing event brief");
+        }
+        return eventBriefDtoSchema.parse(value.eventBrief);
+      },
+    },
+  );
 }
 
 export async function getEventBrief(

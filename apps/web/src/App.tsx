@@ -39,6 +39,7 @@ import {
   GroupTravelScreen,
 } from "./VenuePlanningScreens.js";
 import { EventBriefsScreen } from "./EventBriefsScreen.js";
+import { AdminEventBriefsScreen } from "./AdminEventBriefsScreen.js";
 import {
   PublicSupplierProfileScreen,
   SupplierDirectoryScreen,
@@ -64,6 +65,7 @@ type AuthPage =
   | "professional-booking-requests"
   | "admin-trust"
   | "admin-venue-governance"
+  | "admin-event-briefs"
   | "terms"
   | "privacy"
   | "community-guidelines"
@@ -137,6 +139,8 @@ function currentPage(): AppPage {
       return "admin-trust";
     case "/admin/venues":
       return "admin-venue-governance";
+    case "/admin/event-briefs":
+      return "admin-event-briefs";
     case "/terms":
       return "terms";
     case "/privacy":
@@ -352,6 +356,7 @@ export default function App() {
                   <a href="/admin/service-listings">Review service listings</a>
                   <a href="/admin/trust">Reports and reviews</a>
                   <a href="/admin/venues">Venue governance</a>
+                  <a href="/admin/event-briefs">Event brief register</a>
                 </>
               )}
               <button
@@ -446,11 +451,13 @@ export default function App() {
             <h1 id="page-title">
               {page === "home"
                 ? "Plan something worth remembering."
-                : page === "customer-booking-requests"
-                  ? "My booking requests"
-                  : page === "professional-booking-requests"
-                    ? "Incoming booking requests"
-                    : "Evently"}
+                : page === "admin-event-briefs"
+                  ? "Event brief register"
+                  : page === "customer-booking-requests"
+                    ? "My booking requests"
+                    : page === "professional-booking-requests"
+                      ? "Incoming booking requests"
+                      : "Evently"}
             </h1>
             <p className="intro">
               A thoughtful place to plan events and connect with the people who
@@ -551,6 +558,9 @@ export default function App() {
         {page === "admin-venue-governance" && (
           <AdminVenueGovernanceScreen user={user} />
         )}
+        {page === "admin-event-briefs" && (
+          <AdminEventBriefsScreen user={user} />
+        )}
         {page === "terms" && <TermsScreen />}
         {page === "privacy" && <PrivacyScreen />}
         {page === "community-guidelines" && <CommunityGuidelinesScreen />}
@@ -567,6 +577,7 @@ export default function App() {
           page !== "professional-booking-requests" &&
           page !== "admin-trust" &&
           page !== "admin-venue-governance" &&
+          page !== "admin-event-briefs" &&
           page !== "terms" &&
           page !== "privacy" &&
           page !== "community-guidelines" &&

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { publicVenueCardSchema } from "./venues.js";
 
 export const eventBriefStatuses = ["draft", "submitted", "withdrawn"] as const;
+export const eventBriefAdminStatuses = ["new", "in_review", "closed"] as const;
 export const eventBriefVenueStatuses = [
   "shortlisted",
   "sent",
@@ -11,6 +12,7 @@ export const eventBriefVenueStatuses = [
 ] as const;
 
 export const eventBriefStatusSchema = z.enum(eventBriefStatuses);
+export const eventBriefAdminStatusSchema = z.enum(eventBriefAdminStatuses);
 export const eventBriefVenueStatusSchema = z.enum(eventBriefVenueStatuses);
 
 const timezoneSchema = z
@@ -68,6 +70,16 @@ export const eventBriefListQuerySchema = z.strictObject({
   status: eventBriefStatusSchema.optional(),
 });
 
+export const adminEventBriefListQuerySchema = z.strictObject({
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(20),
+  adminStatus: eventBriefAdminStatusSchema.optional(),
+});
+
+export const adminEventBriefStatusInputSchema = z.strictObject({
+  status: eventBriefAdminStatusSchema,
+});
+
 export const eventBriefVenueDtoSchema = z.strictObject({
   venueId: z.uuid(),
   sortOrder: z.number().int().min(1).max(3),
@@ -100,6 +112,7 @@ export const eventBriefDtoSchema = z.strictObject({
   avRequirements: z.string().max(1000).nullable(),
   notes: z.string().max(3000).nullable(),
   status: eventBriefStatusSchema,
+  adminStatus: eventBriefAdminStatusSchema,
   submittedAt: z.iso.datetime().nullable(),
   withdrawnAt: z.iso.datetime().nullable(),
   createdAt: z.iso.datetime(),
@@ -121,6 +134,15 @@ export const eventBriefCreateResultSchema = z.strictObject({
   replayed: z.boolean(),
 });
 
+export const adminEventBriefListResponseSchema = z.strictObject({
+  eventBriefs: z.array(eventBriefDtoSchema),
+  pagination: z.strictObject({
+    page: z.number().int().min(1).max(1000),
+    pageSize: z.number().int().min(1).max(50),
+    total: z.number().int().min(0),
+  }),
+});
+
 export function canTransitionEventBriefStatus(
   current: z.infer<typeof eventBriefStatusSchema>,
   next: z.infer<typeof eventBriefStatusSchema>,
@@ -131,9 +153,26 @@ export function canTransitionEventBriefStatus(
   );
 }
 
+export function canTransitionEventBriefAdminStatus(
+  current: z.infer<typeof eventBriefAdminStatusSchema>,
+  next: z.infer<typeof eventBriefAdminStatusSchema>,
+): boolean {
+  return (
+    (current === "new" && (next === "in_review" || next === "closed")) ||
+    (current === "in_review" && next === "closed")
+  );
+}
+
 export type EventBriefStatus = z.infer<typeof eventBriefStatusSchema>;
+export type EventBriefAdminStatus = z.infer<typeof eventBriefAdminStatusSchema>;
 export type EventBriefVenueStatus = z.infer<typeof eventBriefVenueStatusSchema>;
 export type EventBriefCreateInput = z.infer<typeof eventBriefCreateInputSchema>;
 export type EventBriefUpdateInput = z.infer<typeof eventBriefUpdateInputSchema>;
 export type EventBriefListQuery = z.infer<typeof eventBriefListQuerySchema>;
+export type AdminEventBriefListQuery = z.infer<
+  typeof adminEventBriefListQuerySchema
+>;
+export type AdminEventBriefStatusInput = z.infer<
+  typeof adminEventBriefStatusInputSchema
+>;
 export type EventBriefDto = z.infer<typeof eventBriefDtoSchema>;

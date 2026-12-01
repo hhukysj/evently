@@ -195,9 +195,14 @@ export type {
   VenueIqDataConfidence,
 } from "./venueiq.js";
 export {
+  adminEventBriefListQuerySchema,
+  adminEventBriefListResponseSchema,
+  adminEventBriefStatusInputSchema,
+  canTransitionEventBriefAdminStatus,
   canTransitionEventBriefStatus,
   eventBriefCreateInputSchema,
   eventBriefCreateResultSchema,
+  eventBriefAdminStatusSchema,
   eventBriefDtoSchema,
   eventBriefListQuerySchema,
   eventBriefListResponseSchema,
@@ -232,6 +237,9 @@ export type {
   VenueClaimInput,
 } from "./suppliers.js";
 export type {
+  AdminEventBriefListQuery,
+  AdminEventBriefStatusInput,
+  EventBriefAdminStatus,
   EventBriefCreateInput,
   EventBriefDto,
   EventBriefListQuery,

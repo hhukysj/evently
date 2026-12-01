@@ -1,16 +1,29 @@
-import { and, asc, count, desc, eq, exists, inArray } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  exists,
+  inArray,
+  isNull,
+} from "drizzle-orm";
 import type { ExtractTablesWithRelations } from "drizzle-orm";
 import type {
   NodePgDatabase,
   NodePgTransaction,
 } from "drizzle-orm/node-postgres";
 import type {
+  AdminEventBriefListQuery,
+  EventBriefAdminStatus,
   EventBriefCreateInput,
   EventBriefListQuery,
   EventBriefUpdateInput,
 } from "@evently/shared";
+import { canTransitionEventBriefAdminStatus } from "@evently/shared";
 import * as schema from "../../db/schema.js";
 import {
+  adminAuditLogs,
   eventBriefVenues,
   eventBriefs,
   notifications,
@@ -42,6 +55,10 @@ export type EventBriefCreateResult =
   | { type: "created" | "replayed"; value: EventBriefAggregate }
   | { type: "idempotency_conflict" }
   | { type: "unavailable_venue" };
+
+export type AdminEventBriefResult =
+  | { type: "success"; value: EventBriefAggregate }
+  | { type: "missing" | "conflict" | "ineligible" };
 
 function isIdempotencyUniqueViolation(error: unknown): boolean {
   if (typeof error !== "object" || error === null) return false;
@@ -354,6 +371,132 @@ export class PostgresEventBriefRepository {
     briefId: string,
   ): Promise<EventBriefAggregate | undefined> {
     return this.getAggregate(customerId, briefId);
+  }
+
+  async listAdmin(
+    query: AdminEventBriefListQuery,
+  ): Promise<{ items: EventBriefAggregate[]; total: number }> {
+    const filter = and(
+      eq(eventBriefs.status, "submitted"),
+      ...(query.adminStatus
+        ? [eq(eventBriefs.adminStatus, query.adminStatus)]
+        : []),
+    );
+    const [totalRow, rows] = await Promise.all([
+      this.database.select({ total: count() }).from(eventBriefs).where(filter),
+      this.database
+        .select({ id: eventBriefs.id, customerId: eventBriefs.customerId })
+        .from(eventBriefs)
+        .where(filter)
+        .orderBy(desc(eventBriefs.submittedAt), desc(eventBriefs.id))
+        .limit(query.pageSize)
+        .offset((query.page - 1) * query.pageSize),
+    ]);
+    const items = await Promise.all(
+      rows.map((row) => this.getAggregate(row.customerId, row.id)),
+    );
+    return {
+      items: items.filter(
+        (item): item is EventBriefAggregate => item !== undefined,
+      ),
+      total: Number(totalRow[0]?.total ?? 0),
+    };
+  }
+
+  async findAdmin(briefId: string): Promise<EventBriefAggregate | undefined> {
+    const [row] = await this.database
+      .select({ customerId: eventBriefs.customerId })
+      .from(eventBriefs)
+      .where(
+        and(eq(eventBriefs.id, briefId), eq(eventBriefs.status, "submitted")),
+      )
+      .limit(1);
+    return row ? this.getAggregate(row.customerId, briefId) : undefined;
+  }
+
+  async updateAdminStatus(
+    actorId: string,
+    briefId: string,
+    nextStatus: EventBriefAdminStatus,
+  ): Promise<AdminEventBriefResult> {
+    return this.database.transaction(async (transaction) => {
+      const [admin] = await transaction
+        .select({ id: users.id })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, actorId),
+            eq(users.role, "admin"),
+            eq(users.status, "active"),
+          ),
+        )
+        .for("update");
+      if (!admin) return { type: "ineligible" };
+
+      const [brief] = await transaction
+        .select()
+        .from(eventBriefs)
+        .where(eq(eventBriefs.id, briefId))
+        .for("update");
+      if (!brief) return { type: "missing" };
+      if (
+        brief.status !== "submitted" ||
+        !canTransitionEventBriefAdminStatus(brief.adminStatus, nextStatus)
+      ) {
+        return { type: "conflict" };
+      }
+
+      const now = new Date();
+      const [updated] = await transaction
+        .update(eventBriefs)
+        .set({ adminStatus: nextStatus, updatedAt: now })
+        .where(eq(eventBriefs.id, brief.id))
+        .returning();
+      if (!updated)
+        throw new Error("Event brief status update returned no row.");
+
+      await transaction.insert(adminAuditLogs).values({
+        actorUserId: actorId,
+        eventBriefId: brief.id,
+        eventBriefAdminStatusBefore: brief.adminStatus,
+        eventBriefAdminStatusAfter: nextStatus,
+        action: "update_event_brief_status",
+        createdAt: now,
+      });
+
+      const [existingNotification] = await transaction
+        .select({ id: notifications.id })
+        .from(notifications)
+        .where(
+          and(
+            eq(notifications.eventBriefId, brief.id),
+            eq(notifications.recipientUserId, brief.customerId),
+            eq(notifications.type, "event_brief_status_changed"),
+            isNull(notifications.eventBriefVenueId),
+          ),
+        )
+        .for("update");
+      if (existingNotification) {
+        await transaction
+          .update(notifications)
+          .set({ createdAt: now, readAt: null })
+          .where(eq(notifications.id, existingNotification.id));
+      } else {
+        await transaction.insert(notifications).values({
+          recipientUserId: brief.customerId,
+          eventBriefId: brief.id,
+          type: "event_brief_status_changed",
+          createdAt: now,
+        });
+      }
+
+      const items = await transaction
+        .select()
+        .from(eventBriefVenues)
+        .where(eq(eventBriefVenues.eventBriefId, brief.id))
+        .orderBy(asc(eventBriefVenues.sortOrder));
+      return { type: "success", value: { brief: updated, venues: items } };
+    });
   }
 
   async updateDraft(

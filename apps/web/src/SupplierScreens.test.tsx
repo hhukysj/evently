@@ -7,7 +7,10 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { SupplierProfilePreview } from "@evently/shared";
+import type {
+  PublicVenueListResponse,
+  SupplierProfilePreview,
+} from "@evently/shared";
 import type { CurrentUser } from "./auth-api.js";
 import {
   PublicSupplierProfileScreen,
@@ -67,10 +70,60 @@ function jsonResponse(
   });
 }
 
-function mockFetch(handler: (path: string, init?: RequestInit) => Response) {
+function venueListResponse(
+  items: PublicVenueListResponse["items"],
+  page = 1,
+  totalPages = 1,
+) {
+  const total = totalPages > 1 ? 51 : items.length;
+  return jsonResponse({
+    data: {
+      items,
+      total,
+      page,
+      pageSize: 50,
+      totalPages,
+      stats: { totalVenues: total, totalCities: items.length },
+    },
+  });
+}
+
+function venueCard(
+  id: string,
+  name: string,
+  city: string,
+): PublicVenueListResponse["items"][number] {
+  return {
+    id,
+    name,
+    city,
+    area: "Central",
+    category: "business_hotel",
+    guestRooms: null,
+    adjacentHotelRooms: null,
+    indicativeRateInr: null,
+    eventCapacity: {
+      value: 500,
+      status: "indicative",
+      scope: "venue_total",
+    },
+    hasBreakoutRooms: null,
+    hasOutdoorSpace: false,
+    hallCount: 0,
+    dataConfidence: "indicative",
+    isSample: false,
+    photoUrl: null,
+    venueSummary: null,
+    needsVenueConfirmation: true,
+  };
+}
+
+function mockFetch(
+  handler: (path: string, init?: RequestInit, url?: URL) => Response,
+) {
   const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
-    const path = new URL(String(input), window.location.origin).pathname;
-    return Promise.resolve(handler(path, init));
+    const url = new URL(String(input), window.location.origin);
+    return Promise.resolve(handler(url.pathname, init, url));
   });
   vi.stubGlobal("fetch", fetchMock);
   return fetchMock;
@@ -113,9 +166,7 @@ describe("supplier portal and public supplier screens", () => {
       if (path === "/api/v1/providers/me/preview")
         return jsonResponse({ data: { preview: profilePreview } });
       if (path === "/api/v1/venues")
-        return jsonResponse({
-          data: { items: [{ id: venueId, name: "North Hall", city: "Pune" }] },
-        });
+        return venueListResponse([venueCard(venueId, "North Hall", "Pune")]);
       if (path === "/api/v1/auth/csrf")
         return jsonResponse({ data: { csrfToken: "csrf-test" } });
       if (
@@ -148,6 +199,110 @@ describe("supplier portal and public supplier screens", () => {
         ([input, init]) =>
           String(input).endsWith(`/venues/${venueId}/claim`) &&
           init?.method === "POST",
+      ),
+    ).toBe(true);
+  });
+
+  it("searches and paginates the complete venue catalog for claims", async () => {
+    const secondVenueId = "9a920497-f2ba-428c-82c8-b5d1372aedca";
+    const fetchMock = mockFetch((_path, _init, url) => {
+      if (url?.pathname === "/api/v1/venues") {
+        return url.searchParams.get("page") === "2"
+          ? venueListResponse(
+              [venueCard(secondVenueId, "South Hall", "Chennai")],
+              2,
+              2,
+            )
+          : venueListResponse(
+              [venueCard(venueId, "North Hall", "Pune")],
+              1,
+              2,
+            );
+      }
+      if (url?.pathname === "/api/v1/providers/me/venues")
+        return jsonResponse({ data: { venues: [] } });
+      if (url?.pathname === "/api/v1/providers/me/event-briefs")
+        return jsonResponse({
+          data: { items: [], pagination: { page: 1, pageSize: 20, total: 0 } },
+        });
+      if (url?.pathname === "/api/v1/providers/me/preview")
+        return jsonResponse({ data: { preview: profilePreview } });
+      throw new Error(`Unexpected request to ${url?.pathname}`);
+    });
+
+    render(<SupplierPortalScreen user={professional} />);
+    await screen.findByRole("option", { name: "North Hall — Pune" });
+    expect(screen.getByText("Page 1 of 2")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Next venues" }));
+    await screen.findByRole("option", { name: "South Hall — Chennai" });
+    expect(
+      fetchMock.mock.calls.some(
+        ([input]) =>
+          new URL(String(input), window.location.origin).searchParams.get(
+            "page",
+          ) === "2",
+      ),
+    ).toBe(true);
+  });
+
+  it("preserves a venue selected from its detail-page claim link", async () => {
+    const linkedVenueId = "9a920497-f2ba-428c-82c8-b5d1372aedca";
+    const linkedVenue = {
+      id: linkedVenueId,
+      name: "South Hall",
+      city: "Chennai",
+      area: "Central",
+      category: "business_hotel",
+      guestRooms: null,
+      adjacentHotelRooms: null,
+      indicativeRateInr: null,
+      eventCapacity: {
+        value: 500,
+        status: "indicative",
+        scope: "venue_total",
+      },
+      hasBreakoutRooms: null,
+      hasOutdoorSpace: false,
+      hallCount: 0,
+      dataConfidence: "indicative",
+      isSample: false,
+      photoUrl: null,
+      venueSummary: null,
+      needsVenueConfirmation: true,
+      halls: [],
+    };
+    const fetchMock = mockFetch((path) => {
+      if (path === "/api/v1/venues")
+        return venueListResponse(
+          [venueCard(venueId, "North Hall", "Pune")],
+          1,
+          2,
+        );
+      if (path === `/api/v1/venues/${linkedVenueId}`)
+        return jsonResponse({ data: { venue: linkedVenue } });
+      if (path === "/api/v1/providers/me/venues")
+        return jsonResponse({ data: { venues: [] } });
+      if (path === "/api/v1/providers/me/event-briefs")
+        return jsonResponse({
+          data: { items: [], pagination: { page: 1, pageSize: 20, total: 0 } },
+        });
+      if (path === "/api/v1/providers/me/preview")
+        return jsonResponse({ data: { preview: profilePreview } });
+      throw new Error(`Unexpected request to ${path}`);
+    });
+    window.history.replaceState({}, "", `/supplier?venueId=${linkedVenueId}`);
+
+    render(<SupplierPortalScreen user={professional} />);
+    const option = await screen.findByRole("option", {
+      name: "South Hall — Chennai",
+    });
+    expect(
+      (screen.getByLabelText("Published venue") as HTMLSelectElement).value,
+    ).toBe(linkedVenueId);
+    expect(option).toBeTruthy();
+    expect(
+      fetchMock.mock.calls.some(([input]) =>
+        String(input).endsWith(`/venues/${linkedVenueId}`),
       ),
     ).toBe(true);
   });
@@ -194,8 +349,7 @@ describe("supplier portal and public supplier screens", () => {
         });
       if (path === "/api/v1/providers/me/preview")
         return jsonResponse({ data: { preview: profilePreview } });
-      if (path === "/api/v1/venues")
-        return jsonResponse({ data: { items: [] } });
+      if (path === "/api/v1/venues") return venueListResponse([]);
       if (path === "/api/v1/auth/csrf")
         return jsonResponse({ data: { csrfToken: "csrf-test" } });
       if (
@@ -253,8 +407,7 @@ describe("supplier portal and public supplier screens", () => {
         });
       if (path === "/api/v1/providers/me/preview")
         return jsonResponse({ data: { preview: currentPreview } });
-      if (path === "/api/v1/venues")
-        return jsonResponse({ data: { items: [] } });
+      if (path === "/api/v1/venues") return venueListResponse([]);
       if (path === "/api/v1/auth/csrf")
         return jsonResponse({ data: { csrfToken: "csrf-test" } });
       if (path === "/api/v1/providers/me/profile" && init?.method === "PATCH") {

@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { adminActionEnum, venueHalls, venueImportBatches } from "./schema.js";
+import {
+  adminActionEnum,
+  adminAuditLogs,
+  eventBriefAdminStatusEnum,
+  eventBriefs,
+  venueHalls,
+  venueImportBatches,
+} from "./schema.js";
 
 const migration = readFileSync(
   new URL("../../drizzle/0012_venue_mice_foundation.sql", import.meta.url),
@@ -9,6 +16,10 @@ const migration = readFileSync(
 );
 const hallArchiveMigration = readFileSync(
   new URL("../../drizzle/0016_venue_hall_archive.sql", import.meta.url),
+  "utf8",
+);
+const eventBriefAdminMigration = readFileSync(
+  new URL("../../drizzle/0017_event_brief_admin_register.sql", import.meta.url),
   "utf8",
 );
 
@@ -79,5 +90,33 @@ describe("VenueIQ migration foundation schema", () => {
       '"archived_at" timestamp with time zone',
     );
     expect(hallArchiveMigration).toContain("'restore_venue_hall'");
+  });
+
+  it("stores admin brief workflow status and before/after audit values", () => {
+    const briefColumns = getTableConfig(eventBriefs).columns.map(
+      (column) => column.name,
+    );
+    const auditColumns = getTableConfig(adminAuditLogs).columns.map(
+      (column) => column.name,
+    );
+    expect(eventBriefAdminStatusEnum.enumValues).toEqual([
+      "new",
+      "in_review",
+      "closed",
+    ]);
+    expect(briefColumns).toContain("admin_status");
+    expect(auditColumns).toEqual(
+      expect.arrayContaining([
+        "event_brief_admin_status_before",
+        "event_brief_admin_status_after",
+      ]),
+    );
+    expect(eventBriefAdminMigration).toContain('"admin_status"');
+    expect(eventBriefAdminMigration).toContain(
+      '"event_brief_admin_status_before"',
+    );
+    expect(eventBriefAdminMigration).toContain(
+      '"event_brief_admin_status_after"',
+    );
   });
 });

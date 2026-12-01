@@ -336,6 +336,12 @@ Admin responses may include internal provenance fields.
 
 Validation: guests integer ≥ 1 (the prototype requires this), name and city required, date as local date + timezone, shortlist ≤ 3 venues that exist and are visible. Cross-customer access returns 404/403 consistent with bookings. Add negative authorization tests.
 
+The admin register keeps handling status separate from the customer's
+`draft`/`submitted`/`withdrawn` lifecycle: submitted briefs start `new`, then
+may move to `in_review` or `closed`, and `in_review` may move to `closed`.
+Each transition records the prior and next handling status in
+`admin_audit_logs` and refreshes the customer's in-app status notification.
+
 ### 6.4 Suppliers = Evently professionals and service listings
 
 Do **not** build a second vendor system. Mapping:

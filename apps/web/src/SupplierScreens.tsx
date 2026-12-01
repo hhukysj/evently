@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   supplierGallerySchema,
   supplierPromotionsSchema,
@@ -14,6 +14,7 @@ import {
   providerListingMutation,
   providerMutation,
 } from "./provider-api.js";
+import { getVenue, listVenues, VenueApiError } from "./venues-api.js";
 
 type VenueChoice = { id: string; name: string; city: string };
 type BriefPage = {
@@ -22,7 +23,7 @@ type BriefPage = {
 };
 
 function errorText(error: unknown): string {
-  return error instanceof ProviderApiError
+  return error instanceof ProviderApiError || error instanceof VenueApiError
     ? error.message
     : "The request could not be completed. Please try again.";
 }
@@ -54,11 +55,18 @@ function SupplierGalleryImage({
 export function SupplierPortalScreen({ user }: { user: CurrentUser | null }) {
   const [claims, setClaims] = useState<VenueClaimDto[]>([]);
   const [venues, setVenues] = useState<VenueChoice[]>([]);
+  const [venueSearch, setVenueSearch] = useState("");
+  const [venueQuery, setVenueQuery] = useState("");
+  const [venuePage, setVenuePage] = useState(1);
+  const [venueTotalPages, setVenueTotalPages] = useState(1);
+  const [loadedVenueKey, setLoadedVenueKey] = useState("");
+  const [venueError, setVenueError] = useState("");
   const [briefs, setBriefs] = useState<SupplierBriefItem[]>([]);
   const [preview, setPreview] = useState<SupplierProfilePreview | null>(null);
   const [selectedVenue, setSelectedVenue] = useState(
     new URLSearchParams(window.location.search).get("venueId") ?? "",
   );
+  const preselectedVenueId = useRef(selectedVenue);
   const [businessRole, setBusinessRole] = useState("");
   const [gallery, setGallery] = useState<
     SupplierProfilePreview["profile"]["gallery"]
@@ -72,6 +80,9 @@ export function SupplierPortalScreen({ user }: { user: CurrentUser | null }) {
   const [message, setMessage] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [revision, setRevision] = useState(0);
+  const venueRequestKey = `${venuePage}:${venueQuery}`;
+  const venuesLoading =
+    user?.role === "professional" && loadedVenueKey !== venueRequestKey;
 
   useEffect(() => {
     if (!user || user.role !== "professional") return;
@@ -84,18 +95,14 @@ export function SupplierPortalScreen({ user }: { user: CurrentUser | null }) {
       providerGet<{ preview: SupplierProfilePreview }>(
         "/api/v1/providers/me/preview",
       ),
-      providerGet<{ items: VenueChoice[] }>(
-        "/api/v1/venues?page=1&pageSize=50",
-      ),
     ])
-      .then(([claimResult, briefResult, previewResult, venueResult]) => {
+      .then(([claimResult, briefResult, previewResult]) => {
         if (!active) return;
         setClaims(claimResult.venues);
         setBriefs(briefResult.items);
         setPreview(previewResult.preview);
         setGallery(previewResult.preview.profile.gallery);
         setPromotions(previewResult.preview.profile.promotions);
-        setVenues(venueResult.items);
         setError("");
       })
       .catch((reason: unknown) => {
@@ -108,6 +115,69 @@ export function SupplierPortalScreen({ user }: { user: CurrentUser | null }) {
       active = false;
     };
   }, [revision, user]);
+
+  useEffect(() => {
+    if (!user || user.role !== "professional") return;
+    let active = true;
+    const controller = new AbortController();
+    const query = new URLSearchParams({
+      page: String(venuePage),
+      pageSize: "50",
+    });
+    if (venueQuery) query.set("q", venueQuery);
+    void listVenues(query, controller.signal)
+      .then(async (result) => {
+        const options: VenueChoice[] = result.items.map(
+          ({ id, name, city }) => ({ id, name, city }),
+        );
+        let linkedVenueUnavailable = false;
+        const linkedVenueId = preselectedVenueId.current;
+        if (
+          linkedVenueId &&
+          !options.some((venue) => venue.id === linkedVenueId)
+        ) {
+          try {
+            const detail = await getVenue(linkedVenueId, controller.signal);
+            options.unshift({
+              id: detail.id,
+              name: detail.name,
+              city: detail.city,
+            });
+          } catch (reason) {
+            if (reason instanceof VenueApiError && reason.status === 404) {
+              linkedVenueUnavailable = true;
+            } else {
+              throw reason;
+            }
+          }
+        }
+        if (!active) return;
+        setVenues(options);
+        setVenueTotalPages(result.totalPages);
+        if (linkedVenueUnavailable) {
+          setSelectedVenue("");
+          setVenueError(
+            "The linked venue is no longer published. Choose a current venue to claim.",
+          );
+        } else {
+          setVenueError("");
+        }
+      })
+      .catch((reason: unknown) => {
+        if (active && !controller.signal.aborted) {
+          setVenueError(errorText(reason));
+        }
+      })
+      .finally(() => {
+        if (active && !controller.signal.aborted) {
+          setLoadedVenueKey(venueRequestKey);
+        }
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [user, venuePage, venueQuery, venueRequestKey]);
 
   if (!user || user.role !== "professional") {
     return (
@@ -294,13 +364,46 @@ export function SupplierPortalScreen({ user }: { user: CurrentUser | null }) {
 
       <section aria-labelledby="supplier-claims-title">
         <h3 id="supplier-claims-title">Claim a venue</h3>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            setVenueError("");
+            setVenuePage(1);
+            setVenueQuery(venueSearch.trim());
+          }}
+        >
+          <label>
+            Search published venues
+            <input
+              maxLength={120}
+              value={venueSearch}
+              onChange={(event) => setVenueSearch(event.target.value)}
+            />
+          </label>
+          <button
+            className="button button-secondary"
+            type="submit"
+            disabled={venuesLoading}
+          >
+            Search venues
+          </button>
+        </form>
+        {venueError && (
+          <p role="alert" className="form-error">
+            {venueError}
+          </p>
+        )}
         <form onSubmit={(event) => void claimVenue(event)}>
           <label>
             Published venue
             <select
               value={selectedVenue}
-              onChange={(event) => setSelectedVenue(event.target.value)}
+              onChange={(event) => {
+                setSelectedVenue(event.target.value);
+                setVenueError("");
+              }}
               required
+              disabled={venuesLoading}
             >
               <option value="">Choose a venue</option>
               {venues.map((venue) => (
@@ -328,6 +431,29 @@ export function SupplierPortalScreen({ user }: { user: CurrentUser | null }) {
             {saving ? "Submitting…" : "Submit venue claim"}
           </button>
         </form>
+        {venueTotalPages > 1 && (
+          <div className="event-brief-actions" aria-label="Venue pages">
+            <button
+              className="button button-secondary"
+              type="button"
+              disabled={venuePage <= 1 || venuesLoading}
+              onClick={() => setVenuePage((value) => value - 1)}
+            >
+              Previous venues
+            </button>
+            <span>
+              Page {venuePage} of {venueTotalPages}
+            </span>
+            <button
+              className="button button-secondary"
+              type="button"
+              disabled={venuePage >= venueTotalPages || venuesLoading}
+              onClick={() => setVenuePage((value) => value + 1)}
+            >
+              Next venues
+            </button>
+          </div>
+        )}
         {claims.length === 0 ? (
           <p>No venue claims yet.</p>
         ) : (

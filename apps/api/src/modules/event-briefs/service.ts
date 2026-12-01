@@ -1,4 +1,6 @@
 import {
+  type AdminEventBriefListQuery,
+  type EventBriefAdminStatus,
   eventBriefDtoSchema,
   type EventBriefCreateInput,
   type EventBriefDto,
@@ -11,11 +13,14 @@ import type {
   EventBriefAggregate,
   EventBriefResult,
   PostgresEventBriefRepository,
+  AdminEventBriefResult,
 } from "./repository.js";
 
 type EventBriefServiceResult =
   | { type: "success"; value: EventBriefDto }
-  | { type: "missing" | "conflict" | "unavailable_venue" };
+  | {
+      type: "missing" | "conflict" | "unavailable_venue" | "ineligible";
+    };
 
 function iso(value: Date | null): string | null {
   return value?.toISOString() ?? null;
@@ -75,6 +80,7 @@ export class EventBriefService {
       avRequirements: brief.avRequirements,
       notes: brief.notes,
       status: brief.status,
+      adminStatus: brief.adminStatus,
       submittedAt: iso(brief.submittedAt),
       withdrawnAt: iso(brief.withdrawnAt),
       createdAt: brief.createdAt.toISOString(),
@@ -89,6 +95,39 @@ export class EventBriefService {
     return result.type === "success"
       ? { type: "success", value: await this.toDto(result.value) }
       : result;
+  }
+
+  private async mapAdminResult(
+    result: AdminEventBriefResult,
+  ): Promise<EventBriefServiceResult> {
+    return result.type === "success"
+      ? { type: "success", value: await this.toDto(result.value) }
+      : result;
+  }
+
+  async listAdmin(query: AdminEventBriefListQuery) {
+    const page = await this.repository.listAdmin(query);
+    return {
+      eventBriefs: await Promise.all(
+        page.items.map((item) => this.toDto(item)),
+      ),
+      total: page.total,
+    };
+  }
+
+  async findAdmin(briefId: string) {
+    const result = await this.repository.findAdmin(briefId);
+    return result ? this.toDto(result) : undefined;
+  }
+
+  async updateAdminStatus(
+    actorId: string,
+    briefId: string,
+    status: EventBriefAdminStatus,
+  ) {
+    return this.mapAdminResult(
+      await this.repository.updateAdminStatus(actorId, briefId, status),
+    );
   }
 
   async create(

@@ -121,6 +121,12 @@ export const eventBriefStatusEnum = pgEnum("event_brief_status", [
   "withdrawn",
 ]);
 
+export const eventBriefAdminStatusEnum = pgEnum("event_brief_admin_status", [
+  "new",
+  "in_review",
+  "closed",
+]);
+
 export const eventBriefVenueStatusEnum = pgEnum("event_brief_venue_status", [
   "shortlisted",
   "sent",
@@ -878,6 +884,9 @@ export const eventBriefs = pgTable(
     notes: varchar("notes", { length: 3000 }),
     requirements: varchar("requirements", { length: 4000 }),
     status: eventBriefStatusEnum("status").notNull().default("draft"),
+    adminStatus: eventBriefAdminStatusEnum("admin_status")
+      .notNull()
+      .default("new"),
     submittedAt: timestamp("submitted_at", { withTimezone: true }),
     withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
     idempotencyKey: varchar("idempotency_key", { length: 120 }).notNull(),
@@ -900,6 +909,11 @@ export const eventBriefs = pgTable(
     ),
     index("event_briefs_status_created_idx").on(
       table.status,
+      table.createdAt,
+      table.id,
+    ),
+    index("event_briefs_admin_status_created_idx").on(
+      table.adminStatus,
       table.createdAt,
       table.id,
     ),
@@ -1603,6 +1617,12 @@ export const adminAuditLogs = pgTable(
     eventBriefId: uuid("event_brief_id").references(() => eventBriefs.id, {
       onDelete: "restrict",
     }),
+    eventBriefAdminStatusBefore: eventBriefAdminStatusEnum(
+      "event_brief_admin_status_before",
+    ),
+    eventBriefAdminStatusAfter: eventBriefAdminStatusEnum(
+      "event_brief_admin_status_after",
+    ),
     actorUserIdSnapshot: uuid("actor_user_id_snapshot"),
     serviceListingReason: varchar("service_listing_reason", { length: 500 }),
     reviewModerationReason: varchar("review_moderation_reason", {

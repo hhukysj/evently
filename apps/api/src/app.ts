@@ -49,6 +49,7 @@ import type { VenueService } from "./modules/venues/service.js";
 import { createAdminVenueGovernanceRouter } from "./modules/venues/governance-routes.js";
 import type { VenueGovernanceService } from "./modules/venues/governance-service.js";
 import { createEventBriefRouter } from "./modules/event-briefs/routes.js";
+import { createAdminEventBriefRouter } from "./modules/event-briefs/admin-routes.js";
 import type { EventBriefService } from "./modules/event-briefs/service.js";
 import {
   createPublicSupplierRouter,
@@ -294,16 +295,21 @@ export function createApp(
       );
     }
     if (authConfiguration.eventBriefService) {
+      const eventBriefRouteConfiguration = {
+        authService: authConfiguration.service,
+        eventBriefService: authConfiguration.eventBriefService,
+        appOrigin: authConfiguration.appOrigin,
+        cookieName: authConfiguration.cookieName,
+        secureCookies: authConfiguration.secureCookies,
+        rateLimitStoreFactory: authConfiguration.rateLimitStoreFactory,
+      };
       authApi.use(
         "/event-briefs",
-        createEventBriefRouter({
-          authService: authConfiguration.service,
-          eventBriefService: authConfiguration.eventBriefService,
-          appOrigin: authConfiguration.appOrigin,
-          cookieName: authConfiguration.cookieName,
-          secureCookies: authConfiguration.secureCookies,
-          rateLimitStoreFactory: authConfiguration.rateLimitStoreFactory,
-        }),
+        createEventBriefRouter(eventBriefRouteConfiguration),
+      );
+      authApi.use(
+        "/admin/event-briefs",
+        createAdminEventBriefRouter(eventBriefRouteConfiguration),
       );
     }
     if (authConfiguration.supplierService) {

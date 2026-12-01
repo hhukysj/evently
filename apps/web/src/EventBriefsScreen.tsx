@@ -368,7 +368,7 @@ export function EventBriefsScreen({
       <p className="eyebrow">VenueIQ planning</p>
       <h2>Your event briefs</h2>
       <p>
-        Save an event brief and shortlist up to five venues. Submitting shares
+        Save an event brief and shortlist up to three venues. Submitting shares
         it with Evently and eligible claimed suppliers. Supplier responses
         appear here; submission is not a booking confirmation.
       </p>
@@ -487,8 +487,9 @@ export function EventBriefsScreen({
               </ul>
               {brief.status === "submitted" && (
                 <p>
-                  Submitted to Evently. Eligible claimed suppliers can respond;
-                  supplier quotations appear above.
+                  Submitted to Evently · {brief.adminStatus.replace("_", " ")}.
+                  Eligible claimed suppliers can respond; supplier quotations
+                  appear above.
                 </p>
               )}
               {brief.status === "draft" && (

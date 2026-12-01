@@ -10,6 +10,7 @@ import {
 } from "../../testing/integration-database.js";
 import * as schema from "../../db/schema.js";
 import {
+  adminAuditLogs,
   eventBriefVenues,
   eventBriefs,
   notifications,
@@ -131,6 +132,9 @@ describeIntegration("event brief PostgreSQL workflow", () => {
           ...new Set([...briefIds, ...ownedBriefRows.map((row) => row.id)]),
         ];
         if (ownedBriefIds.length > 0) {
+          await database
+            .delete(adminAuditLogs)
+            .where(inArray(adminAuditLogs.eventBriefId, ownedBriefIds));
           await database
             .delete(notifications)
             .where(inArray(notifications.eventBriefId, ownedBriefIds));
@@ -266,6 +270,71 @@ describeIntegration("event brief PostgreSQL workflow", () => {
         ),
       );
     expect(adminNotice).toHaveLength(1);
+
+    const inReview = await service.updateAdminStatus(
+      administratorId,
+      created.value.id,
+      "in_review",
+    );
+    expect(inReview.type).toBe("success");
+    if (inReview.type !== "success") return;
+    expect(inReview.value.adminStatus).toBe("in_review");
+
+    await database
+      .update(notifications)
+      .set({ readAt: new Date("2099-01-02T00:00:00.000Z") })
+      .where(
+        and(
+          eq(notifications.eventBriefId, created.value.id),
+          eq(notifications.recipientUserId, customerId),
+          eq(notifications.type, "event_brief_status_changed"),
+        ),
+      );
+    const closed = await service.updateAdminStatus(
+      administratorId,
+      created.value.id,
+      "closed",
+    );
+    expect(closed.type).toBe("success");
+    if (closed.type !== "success") return;
+    expect(closed.value.adminStatus).toBe("closed");
+    expect(
+      await service.updateAdminStatus(administratorId, created.value.id, "new"),
+    ).toMatchObject({ type: "conflict" });
+
+    const statusNotices = await database
+      .select({
+        readAt: notifications.readAt,
+        type: notifications.type,
+      })
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.eventBriefId, created.value.id),
+          eq(notifications.recipientUserId, customerId),
+          eq(notifications.type, "event_brief_status_changed"),
+        ),
+      );
+    expect(statusNotices).toEqual([
+      { readAt: null, type: "event_brief_status_changed" },
+    ]);
+
+    const auditRows = await database
+      .select({
+        before: adminAuditLogs.eventBriefAdminStatusBefore,
+        after: adminAuditLogs.eventBriefAdminStatusAfter,
+      })
+      .from(adminAuditLogs)
+      .where(
+        and(
+          eq(adminAuditLogs.eventBriefId, created.value.id),
+          eq(adminAuditLogs.action, "update_event_brief_status"),
+        ),
+      );
+    expect(auditRows).toEqual([
+      { before: "new", after: "in_review" },
+      { before: "in_review", after: "closed" },
+    ]);
   });
 
   it("withdraws drafts and submitted briefs with item status updates", async () => {
