@@ -113,6 +113,13 @@
       "when": 1795996800000,
       "tag": "0015_admin_governance_and_cvent_imports",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796083200000,
+      "tag": "0016_venue_hall_archive",
+      "breakpoints": true
     }
   ]
 }

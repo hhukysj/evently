@@ -241,6 +241,15 @@ export type {
 } from "./event-briefs.js";
 
 export {
+  adminVenueExportQuerySchema,
+  adminVenueHallDtoSchema,
+  adminVenueHallInputSchema,
+  adminVenueHallPatchSchema,
+  adminVenueManagementDtoSchema,
+  adminVenueManagementQuerySchema,
+  adminVenueOverviewDtoSchema,
+  adminVenueInputSchema,
+  adminVenuePatchSchema,
   adminVenueClaimDtoSchema,
   adminVenueDtoSchema,
   cventApplyInputSchema,
@@ -250,6 +259,12 @@ export {
   venueGovernanceInputSchema,
 } from "./venue-governance.js";
 export type {
+  AdminVenueHallInput,
+  AdminVenueHallPatch,
+  AdminVenueManagementDto,
+  AdminVenueOverviewDto,
+  AdminVenueInput,
+  AdminVenuePatch,
   AdminVenueClaimDto,
   AdminVenueDto,
   CventImportPreviewDto,

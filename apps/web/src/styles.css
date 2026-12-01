@@ -2083,3 +2083,51 @@ a:focus-visible {
     flex-direction: column;
   }
 }
+
+.admin-venue-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-venue-overview > div,
+.admin-venue-editor,
+.admin-venue-hall-editor {
+  border: 1px solid var(--border, #d8d1c5);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.admin-venue-overview dt {
+  color: var(--muted, #5f6470);
+  font-size: 0.9rem;
+}
+
+.admin-venue-overview dd {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0.25rem 0 0;
+}
+
+.admin-venue-editor,
+.admin-venue-hall-editor form {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.admin-venue-number-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.admin-venue-halls {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+
+.admin-venue-hall-editor summary {
+  cursor: pointer;
+  font-weight: 600;
+}

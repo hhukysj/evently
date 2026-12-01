@@ -1,6 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
+  type AdminVenueHallInput,
+  type AdminVenueHallPatch,
+  type AdminVenueInput,
+  type AdminVenuePatch,
   venueIqCventDatasetSchema,
   type VenueClaimReviewInput,
   type VenueGovernanceInput,
@@ -24,6 +28,50 @@ export class VenueGovernanceService {
 
   listVenues() {
     return this.repository.listVenues();
+  }
+
+  listVenueManagement(search?: string) {
+    return this.repository.listVenueManagement(search);
+  }
+
+  findVenueManagement(venueId: string) {
+    return this.repository.findVenueManagement(venueId);
+  }
+
+  createVenue(actorId: string, input: AdminVenueInput) {
+    return this.repository.createVenue(actorId, input);
+  }
+
+  updateVenue(actorId: string, venueId: string, input: AdminVenuePatch) {
+    return this.repository.updateVenue(actorId, venueId, input);
+  }
+
+  createVenueHall(
+    actorId: string,
+    venueId: string,
+    input: AdminVenueHallInput,
+  ) {
+    return this.repository.createVenueHall(actorId, venueId, input);
+  }
+
+  updateVenueHall(actorId: string, hallId: string, input: AdminVenueHallPatch) {
+    return this.repository.updateVenueHall(actorId, hallId, input);
+  }
+
+  archiveVenueHall(actorId: string, hallId: string) {
+    return this.repository.archiveVenueHall(actorId, hallId);
+  }
+
+  restoreVenueHall(actorId: string, hallId: string) {
+    return this.repository.restoreVenueHall(actorId, hallId);
+  }
+
+  venueOverview() {
+    return this.repository.venueOverview();
+  }
+
+  exportCventAudit() {
+    return this.repository.exportCventAudit();
   }
 
   updateGovernance(

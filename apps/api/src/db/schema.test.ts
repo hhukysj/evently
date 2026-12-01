@@ -1,10 +1,14 @@
 import { readFileSync } from "node:fs";
 import { getTableConfig } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
-import { venueHalls, venueImportBatches } from "./schema.js";
+import { adminActionEnum, venueHalls, venueImportBatches } from "./schema.js";
 
 const migration = readFileSync(
   new URL("../../drizzle/0012_venue_mice_foundation.sql", import.meta.url),
+  "utf8",
+);
+const hallArchiveMigration = readFileSync(
+  new URL("../../drizzle/0016_venue_hall_archive.sql", import.meta.url),
   "utf8",
 );
 
@@ -65,5 +69,15 @@ describe("VenueIQ migration foundation schema", () => {
       "venue_halls_source_url_https",
     );
     expect(migration).toContain('CONSTRAINT "venue_halls_source_url_https"');
+  });
+
+  it("supports audited hall archiving without deleting audit targets", () => {
+    const hall = getTableConfig(venueHalls);
+    expect(hall.columns.map((column) => column.name)).toContain("archived_at");
+    expect(adminActionEnum.enumValues).toContain("restore_venue_hall");
+    expect(hallArchiveMigration).toContain(
+      '"archived_at" timestamp with time zone',
+    );
+    expect(hallArchiveMigration).toContain("'restore_venue_hall'");
   });
 });

@@ -7,6 +7,7 @@ import {
   gte,
   ilike,
   inArray,
+  isNull,
   lte,
   or,
   sql,
@@ -38,6 +39,7 @@ const publicVenueColumns = {
      WHERE ${venueHalls.venueId} = ${venues.id}
        AND ${venueHalls.duplicateOfHallId} IS NULL
        AND ${venueHalls.duplicateOfLabel} IS NULL
+       AND ${venueHalls.archivedAt} IS NULL
   )`.mapWith(Number),
   dataConfidence: venues.dataConfidence,
   isSample: venues.isSample,
@@ -212,6 +214,7 @@ export class PostgresVenueRepository {
       .where(
         and(
           eq(venueHalls.venueId, id),
+          isNull(venueHalls.archivedAt),
           sql`${venueHalls.duplicateOfHallId} IS NULL AND ${venueHalls.duplicateOfLabel} IS NULL`,
         ),
       )
@@ -270,6 +273,7 @@ export class PostgresVenueRepository {
           .where(
             and(
               eq(venueHalls.venueId, venue.id),
+              isNull(venueHalls.archivedAt),
               sql`${venueHalls.duplicateOfHallId} IS NULL AND ${venueHalls.duplicateOfLabel} IS NULL`,
             ),
           )
@@ -287,6 +291,7 @@ export class PostgresVenueRepository {
   async listHalls(query: VenueHallSearchQuery) {
     const conditions: SQL<unknown>[] = [
       this.visibleVenueCondition(),
+      isNull(venueHalls.archivedAt),
       sql`${venueHalls.duplicateOfHallId} IS NULL AND ${venueHalls.duplicateOfLabel} IS NULL`,
     ];
     if (query.q) {

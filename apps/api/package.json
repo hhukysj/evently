@@ -7,7 +7,7 @@
     "dev": "tsx watch src/server.ts",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.test.json",
-    "test": "vitest run",
+    "test": "vitest run --no-file-parallelism",
     "build": "tsc -p tsconfig.json",
     "db:verify-test-target": "tsx src/testing/verify-integration-database.ts",
     "db:generate": "drizzle-kit generate",

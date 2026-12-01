@@ -1,4 +1,11 @@
 import {
+  adminVenueHallDtoSchema,
+  adminVenueManagementDtoSchema,
+  adminVenueOverviewDtoSchema,
+  type AdminVenueHallInput,
+  type AdminVenueHallPatch,
+  type AdminVenueInput,
+  type AdminVenuePatch,
   adminVenueClaimDtoSchema,
   adminVenueDtoSchema,
   cventImportPreviewDtoSchema,
@@ -41,15 +48,17 @@ async function csrfHeaders() {
 }
 
 export async function loadVenueGovernance() {
-  const [claimsData, venuesData] = await Promise.all([
+  const [claimsData, venuesData, overviewData] = await Promise.all([
     request("/api/v1/admin/venue-claims"),
-    request("/api/v1/admin/venues"),
+    request("/api/v1/admin/venues/manage"),
+    request("/api/v1/admin/venues/overview"),
   ]);
   if (
     !record(claimsData) ||
     !Array.isArray(claimsData.claims) ||
     !record(venuesData) ||
-    !Array.isArray(venuesData.venues)
+    !Array.isArray(venuesData.venues) ||
+    !record(overviewData)
   ) {
     throw new VenueGovernanceApiError("The governance queue was invalid.");
   }
@@ -57,8 +66,102 @@ export async function loadVenueGovernance() {
     claims: claimsData.claims.map((claim) =>
       adminVenueClaimDtoSchema.parse(claim),
     ),
-    venues: venuesData.venues.map((venue) => adminVenueDtoSchema.parse(venue)),
+    venues: venuesData.venues.map((venue) =>
+      adminVenueManagementDtoSchema.parse(venue),
+    ),
+    overview: adminVenueOverviewDtoSchema.parse(overviewData),
   };
+}
+
+async function venueMutation<T>(
+  path: string,
+  method: "POST" | "PATCH",
+  input: unknown,
+  key: "venue" | "hall",
+  schema: { parse(value: unknown): T },
+): Promise<T> {
+  const data = await request(path, {
+    method,
+    headers: await csrfHeaders(),
+    body: JSON.stringify(input),
+  });
+  if (!record(data) || !(key in data)) {
+    throw new VenueGovernanceApiError(`The saved ${key} response was invalid.`);
+  }
+  return schema.parse(data[key]);
+}
+
+export function createAdminVenue(input: AdminVenueInput) {
+  return venueMutation(
+    "/api/v1/admin/venues",
+    "POST",
+    input,
+    "venue",
+    adminVenueManagementDtoSchema,
+  );
+}
+
+export function updateAdminVenue(id: string, input: AdminVenuePatch) {
+  return venueMutation(
+    `/api/v1/admin/venues/${encodeURIComponent(id)}`,
+    "PATCH",
+    input,
+    "venue",
+    adminVenueManagementDtoSchema,
+  );
+}
+
+export function createAdminVenueHall(
+  venueId: string,
+  input: AdminVenueHallInput,
+) {
+  return venueMutation(
+    `/api/v1/admin/venues/${encodeURIComponent(venueId)}/halls`,
+    "POST",
+    input,
+    "hall",
+    adminVenueHallDtoSchema,
+  );
+}
+
+export function updateAdminVenueHall(id: string, input: AdminVenueHallPatch) {
+  return venueMutation(
+    `/api/v1/admin/halls/${encodeURIComponent(id)}`,
+    "PATCH",
+    input,
+    "hall",
+    adminVenueHallDtoSchema,
+  );
+}
+
+export async function archiveAdminVenueHall(id: string) {
+  const data = await request(`/api/v1/admin/halls/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: await csrfHeaders(),
+  });
+  if (!record(data) || !record(data.hall)) {
+    throw new VenueGovernanceApiError(
+      "The archived hall response was invalid.",
+    );
+  }
+  return adminVenueHallDtoSchema.parse(data.hall);
+}
+
+export async function restoreAdminVenueHall(id: string) {
+  const data = await request(
+    `/api/v1/admin/halls/${encodeURIComponent(id)}/restore`,
+    {
+      method: "POST",
+      headers: await csrfHeaders(),
+      body: JSON.stringify({}),
+    },
+  );
+  if (!record(data) || !record(data.hall)) {
+    throw new VenueGovernanceApiError(
+      "The restored hall response was invalid.",
+    );
+  }
+  return adminVenueHallDtoSchema.parse(data.hall);
 }
 
 export async function reviewVenueClaim(

@@ -54,6 +54,7 @@ export const adminActionEnum = pgEnum("admin_action", [
   "create_venue_hall",
   "update_venue_hall",
   "delete_venue_hall",
+  "restore_venue_hall",
   "apply_venue_import",
   "undo_venue_import",
   "update_event_brief_status",
@@ -721,6 +722,7 @@ export const venueHalls = pgTable(
     dataQualityNote: text("data_quality_note"),
     isSample: boolean("is_sample").notNull().default(false),
     sampleSetKey: varchar("sample_set_key", { length: 120 }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
     sourceRecord: jsonb("source_record").notNull().default({}),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

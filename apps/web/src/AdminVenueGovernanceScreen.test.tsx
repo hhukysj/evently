@@ -33,6 +33,22 @@ describe("admin venue governance screen", () => {
         if (path.endsWith("/venue-claims")) {
           return Promise.resolve(response({ claims: [] }));
         }
+        if (path.endsWith("/venues/manage")) {
+          return Promise.resolve(response({ venues: [] }));
+        }
+        if (path.endsWith("/venues/overview")) {
+          return Promise.resolve(
+            response({
+              venues: 0,
+              visibleHalls: 0,
+              hiddenHalls: 0,
+              flaggedDuplicates: 0,
+              cventDiscrepancies: 0,
+              pendingClaims: 0,
+              pendingBriefs: 0,
+            }),
+          );
+        }
         return Promise.resolve(response({ venues: [] }));
       }),
     );
@@ -49,6 +65,16 @@ describe("admin venue governance screen", () => {
     expect(
       screen.getByRole("heading", { name: "Cvent cross-check and import" }),
     ).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Venue overview" }),
+    ).toBeTruthy();
+    expect(screen.getByLabelText("Search venues")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "Download master CSV" }),
+    ).toHaveProperty(
+      "href",
+      `${window.location.origin}/api/v1/admin/venues/export?dataset=master&format=csv`,
+    );
   });
 
   it("does not request admin data for a non-admin user", async () => {

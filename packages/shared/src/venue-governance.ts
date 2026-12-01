@@ -1,5 +1,21 @@
 import { z } from "zod";
 
+const venueCategorySchema = z.enum([
+  "five_star",
+  "four_star",
+  "business_hotel",
+  "resort",
+]);
+const nullableNonnegativeInt = z.number().int().nonnegative().nullable();
+const nullableNonnegativeNumber = z.number().nonnegative().nullable();
+const httpsUrl = z
+  .string()
+  .url()
+  .refine((value) => new URL(value).protocol === "https:", {
+    message: "URL must use HTTPS.",
+  })
+  .nullable();
+
 export const venueClaimReviewInputSchema = z.strictObject({
   status: z.enum(["approved", "rejected", "revoked"]),
   reviewNote: z.string().trim().min(8).max(1000),
@@ -39,6 +55,183 @@ export const venueGovernanceInputSchema = z
     governanceNote: z.string().trim().max(1000).nullable().optional(),
   })
   .refine((value) => Object.keys(value).length > 0);
+
+export const adminVenueInputSchema = z.strictObject({
+  name: z.string().trim().min(1).max(200),
+  city: z.string().trim().min(1).max(120),
+  area: z.string().trim().min(1).max(300),
+  category: venueCategorySchema,
+  guestRooms: nullableNonnegativeInt.optional(),
+  adjacentHotelRooms: nullableNonnegativeInt.optional(),
+  maxEventCapacity: z.number().int().min(0).max(100_000).optional(),
+  indicativeRateInr: nullableNonnegativeInt.optional(),
+  hasBreakoutRooms: z.boolean().nullable().optional(),
+  hasOutdoorSpace: z.boolean().optional(),
+  venueSummary: z.string().trim().max(4000).nullable().optional(),
+  sourceUrl: httpsUrl.optional(),
+  roomsSourceUrl: httpsUrl.optional(),
+  capacitySourceUrl: httpsUrl.optional(),
+});
+
+export const adminVenuePatchSchema = adminVenueInputSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one venue field is required.",
+  });
+
+export const adminVenueHallInputSchema = z.strictObject({
+  name: z.string().trim().min(1).max(240),
+  lengthFt: nullableNonnegativeNumber.optional(),
+  widthFt: nullableNonnegativeNumber.optional(),
+  heightFt: nullableNonnegativeNumber.optional(),
+  areaSqFt: nullableNonnegativeNumber.optional(),
+  theatre: nullableNonnegativeInt.optional(),
+  classroom: nullableNonnegativeInt.optional(),
+  banquet: nullableNonnegativeInt.optional(),
+  ushape: nullableNonnegativeInt.optional(),
+  boardroom: nullableNonnegativeInt.optional(),
+  conference: nullableNonnegativeInt.optional(),
+  cluster: nullableNonnegativeInt.optional(),
+  reception: nullableNonnegativeInt.optional(),
+  level: z.string().trim().max(120).nullable().optional(),
+  divisibilityNote: z.string().trim().max(2000).nullable().optional(),
+  spaceType: z
+    .enum(["hall", "outdoor_flexible", "prefunction_not_independent"])
+    .optional(),
+  hallSourceUrl: httpsUrl.optional(),
+});
+
+export const adminVenueHallPatchSchema = adminVenueHallInputSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0, {
+    message: "At least one hall field is required.",
+  });
+
+export const adminVenueManagementQuerySchema = z.strictObject({
+  q: z.string().trim().max(120).optional(),
+});
+
+export const adminVenueExportQuerySchema = z.strictObject({
+  format: z.enum(["csv", "json"]).default("csv"),
+  dataset: z.enum(["master", "cvent-audit"]).default("master"),
+});
+
+export const adminVenueHallDtoSchema = z.strictObject({
+  id: z.uuid(),
+  archivedAt: z.iso.datetime().nullable(),
+  hallKey: z.string().min(1).max(32),
+  name: z.string().min(1).max(240),
+  lengthFt: nullableNonnegativeNumber,
+  widthFt: nullableNonnegativeNumber,
+  heightFt: nullableNonnegativeNumber,
+  areaSqFt: nullableNonnegativeNumber,
+  theatre: nullableNonnegativeInt,
+  classroom: nullableNonnegativeInt,
+  banquet: nullableNonnegativeInt,
+  ushape: nullableNonnegativeInt,
+  boardroom: nullableNonnegativeInt,
+  conference: nullableNonnegativeInt,
+  cluster: nullableNonnegativeInt,
+  reception: nullableNonnegativeInt,
+  level: z.string().nullable(),
+  divisibilityNote: z.string().nullable(),
+  spaceType: z.enum([
+    "hall",
+    "outdoor_flexible",
+    "prefunction_not_independent",
+  ]),
+  verificationKind: z
+    .enum([
+      "official_chart",
+      "official_schedule_pending",
+      "cvent_secondary",
+      "cvent_provisional",
+      "manual",
+    ])
+    .nullable(),
+  verificationLabel: z.string().nullable(),
+  hallSourceUrl: z.string().nullable(),
+  sourceSystem: z.string().nullable(),
+  cventCrosscheckUrl: z.string().nullable(),
+  manuallyEdited: z.boolean(),
+  cventDisagreedFields: z.array(z.string()).nullable(),
+  cventFallbackFields: z.array(z.string()).nullable(),
+  cventProvisionalReplacements: z.array(z.string()).nullable(),
+  duplicateOfHallId: z.uuid().nullable(),
+  duplicateOfLabel: z.string().nullable(),
+  sourceAnomaly: z.string().nullable(),
+  dimensionNote: z.string().nullable(),
+  dataQualityNote: z.string().nullable(),
+});
+
+export const adminVenueManagementDtoSchema = z.strictObject({
+  id: z.uuid(),
+  legacyVenueIqId: z.number().int().positive().nullable(),
+  name: z.string().min(1).max(200),
+  city: z.string().min(1).max(120),
+  area: z.string().max(300),
+  category: venueCategorySchema,
+  guestRooms: nullableNonnegativeInt,
+  roomDataSource: z.enum([
+    "hotel",
+    "cvent",
+    "manual",
+    "adjacent",
+    "unverified",
+  ]),
+  adjacentHotelRooms: nullableNonnegativeInt,
+  maxEventCapacity: z.number().int().nonnegative(),
+  capacityVerified: z.boolean(),
+  indicativeRateInr: nullableNonnegativeInt,
+  hasBreakoutRooms: z.boolean().nullable(),
+  hasOutdoorSpace: z.boolean(),
+  venueSummary: z.string().nullable(),
+  photoUrl: z.string().nullable(),
+  photoLicenseStatus: z.enum(["unreviewed", "approved", "blocked"]),
+  sourceStatusLabel: z.string().nullable(),
+  sourceUrl: z.string().nullable(),
+  roomsSourceUrl: z.string().nullable(),
+  roomsSourceNote: z.string().nullable(),
+  roomsVerified: z.boolean(),
+  capacitySourceUrl: z.string().nullable(),
+  dataConfidence: z.enum(["hotel_published", "indicative"]),
+  cventUrl: z.string().nullable(),
+  cventRetrievedOn: z.string().nullable(),
+  cventRooms: nullableNonnegativeInt,
+  cventMeetingSpaceSqFt: nullableNonnegativeNumber,
+  cventMeetingRooms: nullableNonnegativeInt,
+  cventLargestRoomSqFt: nullableNonnegativeNumber,
+  cventNote: z.string().nullable(),
+  cventRoomsConflict: z.boolean(),
+  cventMeetingSpaceInconsistent: z.boolean(),
+  roomSourceIssue: z.boolean(),
+  isSample: z.boolean(),
+  isPublished: z.boolean(),
+  moderationStatus: z.enum(["visible", "hidden"]),
+  isFeatured: z.boolean(),
+  governanceStatus: z.enum(["active", "hidden", "flagged"]),
+  governanceNote: z.string().nullable(),
+  halls: z.array(adminVenueHallDtoSchema).max(1000),
+});
+
+export const adminVenueOverviewDtoSchema = z.strictObject({
+  venues: z.number().int().nonnegative(),
+  visibleHalls: z.number().int().nonnegative(),
+  hiddenHalls: z.number().int().nonnegative(),
+  flaggedDuplicates: z.number().int().nonnegative(),
+  cventDiscrepancies: z.number().int().nonnegative(),
+  pendingClaims: z.number().int().nonnegative(),
+  pendingBriefs: z.number().int().nonnegative(),
+});
+
+export type AdminVenueInput = z.infer<typeof adminVenueInputSchema>;
+export type AdminVenuePatch = z.infer<typeof adminVenuePatchSchema>;
+export type AdminVenueHallInput = z.infer<typeof adminVenueHallInputSchema>;
+export type AdminVenueHallPatch = z.infer<typeof adminVenueHallPatchSchema>;
+export type AdminVenueManagementDto = z.infer<
+  typeof adminVenueManagementDtoSchema
+>;
+export type AdminVenueOverviewDto = z.infer<typeof adminVenueOverviewDtoSchema>;
 
 export const cventDiscrepancySchema = z.strictObject({
   venueId: z.uuid().nullable(),

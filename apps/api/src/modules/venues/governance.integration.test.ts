@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  venueHallSearchQuerySchema,
   venueSearchQuerySchema,
   type VenueIqCventDataset,
 } from "@evently/shared";
@@ -16,6 +17,7 @@ import {
   providerApplications,
   users,
   venueClaims,
+  venueHalls,
   venues,
 } from "../../db/schema.js";
 import {
@@ -161,6 +163,7 @@ describeIntegration("Venue governance PostgreSQL workflow", () => {
         await db
           .delete(adminAuditLogs)
           .where(eq(adminAuditLogs.venueId, venueId));
+        await db.delete(venueHalls).where(eq(venueHalls.venueId, venueId));
         await db.delete(venues).where(eq(venues.id, venueId));
       }
       if (featuredVenueId) {
@@ -270,6 +273,44 @@ describeIntegration("Venue governance PostgreSQL workflow", () => {
     expect(await governance.applyCventPreview(adminId, preview.id)).toBe(
       "conflict",
     );
+  });
+
+  it("archives halls from public search and audits archive and restore", async () => {
+    if (!client || !adminId || !venueId)
+      throw new Error("Fixtures are missing.");
+    const database = drizzle(client, { schema });
+    const hallName = `Governance hall ${randomUUID()}`;
+    const hallKey = `GOV-${randomUUID().slice(0, 8)}`;
+    const [hall] = await database
+      .insert(venueHalls)
+      .values({ venueId, hallKey, name: hallName })
+      .returning({ id: venueHalls.id });
+    if (!hall) throw new Error("Could not create governance hall fixture.");
+    const governance = new PostgresVenueGovernanceRepository(database);
+
+    const archived = await governance.archiveVenueHall(adminId, hall.id);
+    expect(archived).toMatchObject({
+      id: hall.id,
+      archivedAt: expect.any(String),
+    });
+    expect(
+      await governance.updateVenueHall(adminId, hall.id, { name: hallName }),
+    ).toBe("archived");
+    const publicHalls = await new PostgresVenueRepository(database).listHalls(
+      venueHallSearchQuerySchema.parse({ q: hallName }),
+    );
+    expect(publicHalls.items.some(({ id }) => id === hall.id)).toBe(false);
+
+    const restored = await governance.restoreVenueHall(adminId, hall.id);
+    expect(restored).toMatchObject({ id: hall.id, archivedAt: null });
+    const audit = await database
+      .select({ action: adminAuditLogs.action })
+      .from(adminAuditLogs)
+      .where(eq(adminAuditLogs.venueHallId, hall.id));
+    expect(audit.map(({ action }) => action)).toEqual([
+      "delete_venue_hall",
+      "restore_venue_hall",
+    ]);
   });
 
   it("reviews a claim transactionally and notifies the supplier", async () => {
