@@ -268,7 +268,9 @@ test("customer submits a request, sees the professional response, and competing 
     const customerMessage = `Customer message ${runId}`;
     const customerMessageResponse = page.waitForResponse(
       (response) =>
-        response.url().includes(`/api/v1/bookings/${bookingRequestId}/messages`) &&
+        response
+          .url()
+          .includes(`/api/v1/bookings/${bookingRequestId}/messages`) &&
         response.request().method() === "POST",
     );
     await page.getByLabel("Write a message").fill(customerMessage);
@@ -280,7 +282,9 @@ test("customer submits a request, sees the professional response, and competing 
     const professionalMessage = `Professional reply ${runId}`;
     const professionalMessageResponse = providerPage.waitForResponse(
       (response) =>
-        response.url().includes(`/api/v1/bookings/${bookingRequestId}/messages`) &&
+        response
+          .url()
+          .includes(`/api/v1/bookings/${bookingRequestId}/messages`) &&
         response.request().method() === "POST",
     );
     await providerPage.getByLabel("Write a message").fill(professionalMessage);
@@ -304,7 +308,9 @@ test("customer submits a request, sees the professional response, and competing 
     );
     const cancellationResponse = page.waitForResponse(
       (response) =>
-        response.url().includes(`/api/v1/bookings/${bookingRequestId}/cancel`) &&
+        response
+          .url()
+          .includes(`/api/v1/bookings/${bookingRequestId}/cancel`) &&
         response.request().method() === "POST",
     );
     await cancellationPrompt
@@ -313,13 +319,157 @@ test("customer submits a request, sees the professional response, and competing 
     expect((await cancellationResponse).status()).toBe(200);
     await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
     await expect(
-      page.getByText("Booking cancelled. The other participant has been notified."),
+      page.getByText(
+        "Booking cancelled. The other participant has been notified.",
+      ),
     ).toBeVisible();
 
     await page.reload();
     await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
     await providerPage.reload();
-    await expect(providerPage.getByText("Cancelled", { exact: true })).toBeVisible();
+    await expect(
+      providerPage.getByText("Cancelled", { exact: true }),
+    ).toBeVisible();
+
+    const completionRequestId = await submitBooking(
+      page,
+      "Completion planning request",
+    );
+    await providerPage.goto("/professional/booking-requests");
+    const completionProviderCard = providerPage
+      .locator(".booking-request-item")
+      .filter({ hasText: "Completion planning request" });
+    await expect(completionProviderCard).toBeVisible();
+    const completionAcceptResponsePromise = providerPage.waitForResponse(
+      (response) =>
+        response
+          .url()
+          .includes(
+            `/professional/booking-requests/${completionRequestId}/accept`,
+          ) && response.request().method() === "POST",
+    );
+    await completionProviderCard
+      .getByRole("button", { name: "Accept request" })
+      .click();
+    expect((await completionAcceptResponsePromise).status()).toBe(200);
+
+    await page.goto("/booking-requests");
+    const completionCustomerCard = page
+      .locator(".booking-request-item")
+      .filter({ hasText: "Completion planning request" });
+    await expect(completionCustomerCard).toContainText(
+      "Accepted by professional",
+    );
+    const completionResponsePromise = page.waitForResponse(
+      (response) =>
+        response
+          .url()
+          .includes(`/api/v1/bookings/${completionRequestId}/complete`) &&
+        response.request().method() === "POST",
+    );
+    await completionCustomerCard
+      .getByRole("button", { name: "Mark completed" })
+      .click();
+    expect((await completionResponsePromise).status()).toBe(200);
+    await expect(
+      completionCustomerCard.getByText("Completed", { exact: true }),
+    ).toBeVisible();
+
+    await page.reload();
+    await expect(
+      page
+        .locator(".booking-request-item")
+        .filter({ hasText: "Completion planning request" })
+        .getByText("Completed", { exact: true }),
+    ).toBeVisible();
+    await providerPage.reload();
+    await expect(
+      providerPage
+        .locator(".booking-request-item")
+        .filter({ hasText: "Completion planning request" })
+        .getByText("Completed", { exact: true }),
+    ).toBeVisible();
+
+    const reviewComment = `Verified booking review ${runId}`;
+    const reviewForm = page
+      .locator(".booking-request-item")
+      .filter({ hasText: "Completion planning request" });
+    await reviewForm.getByLabel("Rating").selectOption("5");
+    await reviewForm.getByLabel("Comment (optional)").fill(reviewComment);
+    const reviewResponsePromise = page.waitForResponse(
+      (response) =>
+        response
+          .url()
+          .includes(`/api/v1/bookings/${completionRequestId}/review`) &&
+        response.request().method() === "POST",
+    );
+    await reviewForm.getByRole("button", { name: "Submit review" }).click();
+    const reviewResponse = await reviewResponsePromise;
+    expect(reviewResponse.status()).toBe(201);
+    const reviewPayload = (await reviewResponse.json()) as {
+      data: { review: { rating: number; comment: string | null } };
+    };
+    expect(reviewPayload.data.review).toMatchObject({
+      rating: 5,
+      comment: reviewComment,
+    });
+    await expect(reviewForm.getByText("Review submitted.")).toBeVisible();
+
+    await page.reload();
+    await page.goto(`/services/${serviceListingId}`);
+    await expect(
+      page.getByRole("heading", { name: "Booking E2E event planning" }),
+    ).toBeVisible();
+    const verifiedReviews = page.getByRole("region", {
+      name: "Verified reviews",
+    });
+    await expect(verifiedReviews).toContainText(reviewComment);
+    await expect(verifiedReviews).toContainText("5 out of 5");
+    await expect(verifiedReviews).toContainText("Verified booking");
+    await expect(
+      page.locator(".public-service-detail-card .public-review-summary").nth(1),
+    ).toContainText("5.0 out of 5");
+    await expect(
+      page.locator(".public-service-detail-card .public-review-summary").nth(1),
+    ).toContainText("1 review");
+
+    await page.goto("/terms");
+    await expect(
+      page.getByRole("heading", { name: "Terms of Service" }),
+    ).toBeVisible();
+    await page.goto("/privacy");
+    await expect(
+      page.getByRole("heading", { name: "Privacy Policy" }),
+    ).toBeVisible();
+    await page.goto("/community-guidelines");
+    await expect(
+      page.getByRole("heading", { name: "Community Guidelines" }),
+    ).toBeVisible();
+    await page.goto("/contact");
+    await expect(
+      page.getByRole("heading", { name: "Contact and Support" }),
+    ).toBeVisible();
+    await page
+      .getByLabel("How can we help?")
+      .fill(`Support request from booking E2E ${runId}`);
+    const reportResponsePromise = page.waitForResponse(
+      (response) =>
+        response.url().includes("/api/v1/reports") &&
+        response.request().method() === "POST",
+    );
+    await page.getByRole("button", { name: "Submit report" }).click();
+    const reportResponse = await reportResponsePromise;
+    expect(reportResponse.status()).toBe(201);
+    const reportPayload = (await reportResponse.json()) as {
+      data: { report: { status: string; targetType: string } };
+    };
+    expect(reportPayload.data.report).toMatchObject({
+      status: "pending",
+      targetType: "support",
+    });
+    await expect(
+      page.getByText("Your report was submitted for review."),
+    ).toBeVisible();
 
     const competingRequestId = await submitBooking(
       page,
@@ -435,6 +585,28 @@ test.afterAll(async () => {
           [userIds],
         );
         const requestIds = requests.rows.map(({ id }) => id);
+        const reviews = await db.query<{ id: string }>(
+          "SELECT id FROM reviews WHERE booking_request_id = ANY($1::uuid[])",
+          [requestIds],
+        );
+        const reviewIds = reviews.rows.map(({ id }) => id);
+        const reports = await db.query<{ id: string }>(
+          "SELECT id FROM reports WHERE reporter_user_id = ANY($1::uuid[])",
+          [userIds],
+        );
+        const reportIds = reports.rows.map(({ id }) => id);
+        await db.query(
+          `DELETE FROM admin_audit_logs
+            WHERE review_id = ANY($1::uuid[])
+               OR report_id = ANY($2::uuid[])`,
+          [reviewIds, reportIds],
+        );
+        await db.query("DELETE FROM reviews WHERE id = ANY($1::uuid[])", [
+          reviewIds,
+        ]);
+        await db.query("DELETE FROM reports WHERE id = ANY($1::uuid[])", [
+          reportIds,
+        ]);
         if (requestIds.length > 0) {
           await db.query(
             `DELETE FROM notifications

@@ -15,7 +15,9 @@ import type { CurrentUser } from "./auth-api.js";
 import {
   BookingApiError,
   cancelBookingRequest,
+  completeBookingRequest,
   createBookingRequest,
+  createBookingReview,
   decideBookingRequest,
   fetchBookingMessages,
   fetchCustomerBookingRequests,
@@ -152,6 +154,8 @@ function statusLabel(status: BookingRequestDto["status"]): string {
       return "Declined by professional";
     case "cancelled":
       return "Cancelled";
+    case "completed":
+      return "Completed";
   }
 }
 
@@ -712,6 +716,12 @@ function BookingRequestCard({ request: item }: { request: BookingRequestDto }) {
             : ""}
         </p>
       )}
+      {item.completion && (
+        <p className="muted">
+          Marked completed by {item.completion.completedByRole} on{" "}
+          {new Date(item.completion.completedAt).toLocaleString()}.
+        </p>
+      )}
       {item.statusHistory.length > 1 && (
         <p className="muted">
           {item.status === "cancelled"
@@ -941,6 +951,76 @@ function BookingConversation({
   );
 }
 
+function BookingReviewForm({ requestId }: { requestId: string }) {
+  const [rating, setRating] = useState("5");
+  const [comment, setComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting || submitted) return;
+    setSubmitting(true);
+    setError("");
+    try {
+      await createBookingReview(requestId, {
+        rating: Number(rating),
+        ...(comment.trim() ? { comment } : {}),
+      });
+      setSubmitted(true);
+    } catch (reason) {
+      setError(errorText(reason));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (submitted) {
+    return (
+      <p className="form-success" role="status">
+        Review submitted.
+      </p>
+    );
+  }
+  return (
+    <form
+      className="booking-review-form"
+      onSubmit={(event) => void submit(event)}
+    >
+      <h4>Leave a review</h4>
+      <label htmlFor={`review-rating-${requestId}`}>Rating</label>
+      <select
+        id={`review-rating-${requestId}`}
+        onChange={(event) => setRating(event.currentTarget.value)}
+        value={rating}
+      >
+        {[5, 4, 3, 2, 1].map((value) => (
+          <option key={value} value={value}>
+            {value} out of 5
+          </option>
+        ))}
+      </select>
+      <label htmlFor={`review-comment-${requestId}`}>Comment (optional)</label>
+      <textarea
+        id={`review-comment-${requestId}`}
+        maxLength={2000}
+        onChange={(event) => setComment(event.currentTarget.value)}
+        rows={3}
+        value={comment}
+      />
+      {error && (
+        <p role="alert" className="form-error">
+          {error}
+        </p>
+      )}
+      <button className="button" disabled={submitting} type="submit">
+        {submitting ? "Submitting review…" : "Submit review"}
+      </button>
+    </form>
+  );
+}
+
 function BookingRequestList({
   user,
   userLoading,
@@ -994,6 +1074,24 @@ function BookingRequestList({
       setActionError(errorText(reason));
       if (reason instanceof BookingApiError && reason.status === 409) {
         setCancelConfirmationId("");
+        setRevision((value) => value + 1);
+      }
+    } finally {
+      setPendingId("");
+    }
+  }
+
+  async function complete(requestId: string) {
+    setPendingId(requestId);
+    setActionError("");
+    setActionMessage("");
+    try {
+      await completeBookingRequest(requestId);
+      setActionMessage("Booking marked completed.");
+      setRevision((value) => value + 1);
+    } catch (reason) {
+      setActionError(errorText(reason));
+      if (reason instanceof BookingApiError && reason.status === 409) {
         setRevision((value) => value + 1);
       }
     } finally {
@@ -1130,6 +1228,19 @@ function BookingRequestList({
                     Decline request
                   </button>
                 </div>
+              )}
+              {item.status === "accepted" && (
+                <button
+                  className="button"
+                  disabled={pendingId !== ""}
+                  onClick={() => void complete(item.id)}
+                  type="button"
+                >
+                  {pendingId === item.id ? "Saving…" : "Mark completed"}
+                </button>
+              )}
+              {role === "customer" && item.status === "completed" && (
+                <BookingReviewForm requestId={item.id} />
               )}
               {((role === "customer" &&
                 (item.status === "requested" || item.status === "accepted")) ||

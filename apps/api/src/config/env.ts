@@ -42,6 +42,14 @@ const environmentSchema = z.object({
     (value) => (value === "" || value === undefined ? "development" : value),
     z.enum(["development", "test", "production"]),
   ),
+  EMAIL_PROVIDER_API_KEY: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(1).optional(),
+  ),
+  EMAIL_FROM: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().min(3).max(254).optional(),
+  ),
 });
 
 const result = environmentSchema.safeParse(process.env);

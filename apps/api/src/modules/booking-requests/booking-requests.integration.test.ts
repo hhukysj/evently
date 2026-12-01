@@ -13,9 +13,12 @@ import {
   conversations,
   messages,
   notifications,
+  adminAuditLogs,
   professionalProfiles,
   providerApplications,
   serviceListings,
+  reviews,
+  reports,
   sessions,
   users,
 } from "../../db/schema.js";
@@ -31,6 +34,10 @@ import {
 } from "../../testing/integration-database.js";
 import { PostgresBookingRequestRepository } from "./repository.js";
 import { MarketplaceBookingService } from "./service.js";
+import { PostgresServiceListingRepository } from "../service-listings/repository.js";
+import { ServiceListingService } from "../service-listings/service.js";
+import { PostgresTrustRepository } from "../trust/repository.js";
+import { TrustService } from "../trust/service.js";
 
 const integrationDatabaseUrl = requireIntegrationDatabaseUrl();
 const integrationDatabaseMode = assertIntegrationDatabaseTarget(
@@ -224,6 +231,10 @@ const app = createApp(pool, {
   bookingService: new MarketplaceBookingService(
     new PostgresBookingRequestRepository(bookingDatabase),
   ),
+  serviceListingService: new ServiceListingService(
+    new PostgresServiceListingRepository(db),
+  ),
+  trustService: new TrustService(new PostgresTrustRepository(db)),
   environment: "test",
   sessionStore,
   sessionSecret: "booking-integration-session-secret-at-least-32-characters",
@@ -318,6 +329,7 @@ async function createListing(
   options: {
     publicationStatus?: "draft" | "published";
     hidden?: boolean;
+    sample?: boolean;
   } = {},
 ): Promise<void> {
   const hidden = options.hidden ?? false;
@@ -332,6 +344,8 @@ async function createListing(
     pricingMethod: "fixed",
     priceAmountPaise: 125_000,
     currency: "INR",
+    isSample: options.sample ?? false,
+    sampleSetKey: options.sample ? fixturePrefix : null,
     publicationStatus: options.publicationStatus ?? "published",
     moderationStatus: hidden ? "hidden" : "visible",
     moderationHiddenByUserId: hidden ? adminUserId : null,
@@ -552,6 +566,32 @@ afterAll(async () => {
       const fixtureBookingIds = [...bookingIds];
       await db.transaction(async (transaction) => {
         if (fixtureBookingIds.length > 0) {
+          const fixtureReviewIds = await transaction
+            .select({ id: reviews.id })
+            .from(reviews)
+            .where(inArray(reviews.bookingRequestId, fixtureBookingIds));
+          const reviewIds = fixtureReviewIds.map(({ id }) => id);
+          const fixtureReportIds = await transaction
+            .select({ id: reports.id })
+            .from(reports)
+            .where(inArray(reports.reporterUserId, userIds));
+          const reportIds = fixtureReportIds.map(({ id }) => id);
+          if (reviewIds.length > 0) {
+            await transaction
+              .delete(adminAuditLogs)
+              .where(inArray(adminAuditLogs.reviewId, reviewIds));
+            await transaction
+              .delete(reviews)
+              .where(inArray(reviews.id, reviewIds));
+          }
+          if (reportIds.length > 0) {
+            await transaction
+              .delete(adminAuditLogs)
+              .where(inArray(adminAuditLogs.reportId, reportIds));
+            await transaction
+              .delete(reports)
+              .where(inArray(reports.id, reportIds));
+          }
           const fixtureConversations = await transaction
             .select({ id: conversations.id })
             .from(conversations)
@@ -918,11 +958,12 @@ describe("booking request API integration", () => {
     }
   });
 
-  it("rejects existing listings that are unpublished, hidden, inactive-owned, or unapproved-owned", async () => {
+  it("rejects unpublished, hidden, sample, inactive-owned, and unapproved listings", async () => {
     const customer = await login(customerUserId);
     const draftListingId = randomUUID();
     const hiddenListingId = randomUUID();
-    listingIds.push(draftListingId, hiddenListingId);
+    const sampleListingId = randomUUID();
+    listingIds.push(draftListingId, hiddenListingId, sampleListingId);
     const activeProfileId = profileIds[0];
     if (!activeProfileId) {
       throw new Error("Booking integration provider profile is missing");
@@ -931,6 +972,7 @@ describe("booking request API integration", () => {
       publicationStatus: "draft",
     });
     await createListing(hiddenListingId, activeProfileId, { hidden: true });
+    await createListing(sampleListingId, activeProfileId, { sample: true });
 
     const inactiveOwnerId = await createUser(
       "inactive-owner",
@@ -969,6 +1011,7 @@ describe("booking request API integration", () => {
     for (const rejectedListingId of [
       draftListingId,
       hiddenListingId,
+      sampleListingId,
       inactiveOwnerListingId,
       unapprovedOwnerListingId,
     ]) {
@@ -984,6 +1027,33 @@ describe("booking request API integration", () => {
         input.idempotencyKey,
         response.body.data?.bookingRequest?.id,
       );
+    }
+
+    const sampleProfileListingId = randomUUID();
+    listingIds.push(sampleProfileListingId);
+    await createListing(sampleProfileListingId, activeProfileId);
+    await db
+      .update(professionalProfiles)
+      .set({ isSample: true, sampleSetKey: fixturePrefix })
+      .where(eq(professionalProfiles.id, activeProfileId));
+    try {
+      const input = {
+        ...createInput(),
+        serviceListingId: sampleProfileListingId,
+      };
+      const response = await createRequestAs(customer, input);
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe("SERVICE_LISTING_NOT_FOUND");
+      await expectNoBookingEffects(
+        customerUserId,
+        input.idempotencyKey,
+        response.body.data?.bookingRequest?.id,
+      );
+    } finally {
+      await db
+        .update(professionalProfiles)
+        .set({ isSample: false, sampleSetKey: null })
+        .where(eq(professionalProfiles.id, activeProfileId));
     }
   });
 
@@ -1403,5 +1473,265 @@ describe("booking request API integration", () => {
     expect(
       messageNotifications.every(({ messageId }) => messageId !== null),
     ).toBe(true);
+  });
+
+  it("completes an accepted booking atomically and notifies the other participant", async () => {
+    const customer = await login(customerUserId);
+    const provider = await login(professionalUserId);
+    const created = await createRequestAs(customer, createInput());
+    expect(created.status).toBe(201);
+    const requestId = created.body.data.bookingRequest.id as string;
+    bookingIds.add(requestId);
+
+    expect(
+      (
+        await provider.agent
+          .post(`/api/v1/professional/booking-requests/${requestId}/accept`)
+          .set(csrfHeaders(provider.csrfToken))
+          .send({})
+      ).status,
+    ).toBe(200);
+    const completed = await customer.agent
+      .post(`/api/v1/bookings/${requestId}/complete`)
+      .set(csrfHeaders(customer.csrfToken))
+      .send({});
+    expect(completed.status).toBe(200);
+    expect(completed.body.data.bookingRequest).toMatchObject({
+      status: "completed",
+      completion: { completedByRole: "customer" },
+    });
+
+    const history = await db
+      .select({
+        previousStatus: bookingStatusHistory.previousStatus,
+        newStatus: bookingStatusHistory.newStatus,
+      })
+      .from(bookingStatusHistory)
+      .where(eq(bookingStatusHistory.bookingRequestId, requestId))
+      .orderBy(bookingStatusHistory.createdAt, bookingStatusHistory.id);
+    expect(
+      history.map(({ previousStatus, newStatus }) => [
+        previousStatus,
+        newStatus,
+      ]),
+    ).toEqual([
+      [null, "requested"],
+      ["requested", "accepted"],
+      ["accepted", "completed"],
+    ]);
+    const completionNotice = await db
+      .select({
+        recipientUserId: notifications.recipientUserId,
+        type: notifications.type,
+      })
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.bookingRequestId, requestId),
+          eq(notifications.type, "booking_request_completed"),
+        ),
+      );
+    expect(completionNotice).toEqual([
+      {
+        recipientUserId: professionalUserId,
+        type: "booking_request_completed",
+      },
+    ]);
+  });
+
+  it("serializes a customer cancellation against professional completion", async () => {
+    const customer = await login(customerUserId);
+    const provider = await login(professionalUserId, true);
+    const created = await createRequestAs(customer, createInput());
+    expect(created.status).toBe(201);
+    const requestId = created.body.data.bookingRequest.id as string;
+    bookingIds.add(requestId);
+    expect(
+      (
+        await provider.agent
+          .post(`/api/v1/professional/booking-requests/${requestId}/accept`)
+          .set(csrfHeaders(provider.csrfToken))
+          .send({})
+      ).status,
+    ).toBe(200);
+
+    const [cancel, complete] = await Promise.all([
+      customer.agent
+        .post(`/api/v1/bookings/${requestId}/cancel`)
+        .set(csrfHeaders(customer.csrfToken))
+        .send({}),
+      provider.agent
+        .post(`/api/v1/bookings/${requestId}/complete`)
+        .set(csrfHeaders(provider.csrfToken))
+        .send({}),
+    ]);
+    expect([cancel.status, complete.status].sort()).toEqual([200, 409]);
+    const [stored] = await db
+      .select({ status: bookingRequests.status })
+      .from(bookingRequests)
+      .where(eq(bookingRequests.id, requestId));
+    expect(["cancelled", "completed"]).toContain(stored?.status);
+    const history = await db
+      .select({
+        previousStatus: bookingStatusHistory.previousStatus,
+        newStatus: bookingStatusHistory.newStatus,
+      })
+      .from(bookingStatusHistory)
+      .where(eq(bookingStatusHistory.bookingRequestId, requestId))
+      .orderBy(bookingStatusHistory.createdAt, bookingStatusHistory.id);
+    expect(history).toHaveLength(3);
+    expect(history[2]?.previousStatus).toBe("accepted");
+    expect(history[2]?.newStatus).toBe(stored?.status);
+  });
+
+  it("allows one review only from the customer of a completed booking and moderates it", async () => {
+    const customer = await login(customerUserId);
+    const provider = await login(professionalUserId);
+    const outsider = await login(secondCustomerUserId);
+    const admin = await login(adminUserId);
+    const reviewProfileId = profileIds[0];
+    if (!reviewProfileId) {
+      throw new Error("Booking integration provider profile is missing");
+    }
+    const reviewListingId = randomUUID();
+    listingIds.push(reviewListingId);
+    await createListing(reviewListingId, reviewProfileId);
+    const created = await createRequestAs(customer, {
+      ...createInput(),
+      serviceListingId: reviewListingId,
+    });
+    expect(created.status).toBe(201);
+    const requestId = created.body.data.bookingRequest.id as string;
+    bookingIds.add(requestId);
+
+    const earlyReview = await customer.agent
+      .post(`/api/v1/bookings/${requestId}/review`)
+      .set(csrfHeaders(customer.csrfToken))
+      .send({ rating: 5, comment: "Too early" });
+    expect(earlyReview.status).toBe(409);
+    expect(
+      (
+        await provider.agent
+          .post(`/api/v1/professional/booking-requests/${requestId}/accept`)
+          .set(csrfHeaders(provider.csrfToken))
+          .send({})
+      ).status,
+    ).toBe(200);
+    expect(
+      (
+        await provider.agent
+          .post(`/api/v1/bookings/${requestId}/complete`)
+          .set(csrfHeaders(provider.csrfToken))
+          .send({})
+      ).status,
+    ).toBe(200);
+
+    const outsiderReview = await outsider.agent
+      .post(`/api/v1/bookings/${requestId}/review`)
+      .set(csrfHeaders(outsider.csrfToken))
+      .send({ rating: 4 });
+    expect(outsiderReview.status).toBe(404);
+    const review = await customer.agent
+      .post(`/api/v1/bookings/${requestId}/review`)
+      .set(csrfHeaders(customer.csrfToken))
+      .send({ rating: 5, comment: "A clear and helpful service." });
+    expect(review.status).toBe(201);
+    const duplicate = await customer.agent
+      .post(`/api/v1/bookings/${requestId}/review`)
+      .set(csrfHeaders(customer.csrfToken))
+      .send({ rating: 4 });
+    expect(duplicate.status).toBe(409);
+    const storedReviews = await db
+      .select({ id: reviews.id, rating: reviews.rating })
+      .from(reviews)
+      .where(eq(reviews.bookingRequestId, requestId));
+    expect(storedReviews).toHaveLength(1);
+
+    const listingDetail = await customer.agent.get(
+      `/api/v1/service-listings/${reviewListingId}`,
+    );
+    expect(listingDetail.status, JSON.stringify(listingDetail.body)).toBe(200);
+    expect(listingDetail.body.data.listing.reviewSummary).toEqual({
+      averageRating: 5,
+      reviewCount: 1,
+    });
+    expect(listingDetail.body.data.listing.reviews).toHaveLength(1);
+    expect(listingDetail.body.data.listing.provider.reviewSummary).toEqual({
+      averageRating: 5,
+      reviewCount: 1,
+    });
+    const discovery = await customer.agent.get(
+      "/api/v1/service-listings?page=1&pageSize=50",
+    );
+    const discoveredListing = discovery.body.data.listings.find(
+      (entry: { id: string }) => entry.id === reviewListingId,
+    );
+    expect(discoveredListing.reviewSummary).toEqual({
+      averageRating: 5,
+      reviewCount: 1,
+    });
+    expect(discoveredListing.provider.reviewSummary).toEqual({
+      averageRating: 5,
+      reviewCount: 1,
+    });
+
+    const reviewId = storedReviews[0]!.id;
+    const hidden = await admin.agent
+      .post(`/api/v1/admin/trust/reviews/${reviewId}/hide`)
+      .set(csrfHeaders(admin.csrfToken))
+      .send({ reason: "Contains abusive content." });
+    expect(hidden.status).toBe(200);
+    const hiddenDetail = await customer.agent.get(
+      `/api/v1/service-listings/${reviewListingId}`,
+    );
+    expect(hiddenDetail.body.data.listing.reviewSummary).toEqual({
+      averageRating: null,
+      reviewCount: 0,
+    });
+    const restored = await admin.agent
+      .post(`/api/v1/admin/trust/reviews/${reviewId}/restore`)
+      .set(csrfHeaders(admin.csrfToken))
+      .send({ reason: "Content was reviewed and restored." });
+    expect(restored.status).toBe(200);
+  });
+
+  it("persists an authenticated support report and lets an admin review it", async () => {
+    const customer = await login(customerUserId);
+    const admin = await login(adminUserId);
+    const submitted = await customer.agent
+      .post("/api/v1/reports")
+      .set(csrfHeaders(customer.csrfToken))
+      .send({
+        targetType: "support",
+        description: "Please help me update my account contact details.",
+      });
+    expect(submitted.status).toBe(201);
+    const reportId = submitted.body.data.report.id as string;
+    const stored = await db
+      .select({
+        id: reports.id,
+        reporterUserId: reports.reporterUserId,
+        status: reports.status,
+      })
+      .from(reports)
+      .where(eq(reports.id, reportId));
+    expect(stored).toEqual([
+      { id: reportId, reporterUserId: customerUserId, status: "pending" },
+    ]);
+    const queue = await admin.agent.get(
+      "/api/v1/admin/trust/reports?page=1&pageSize=25",
+    );
+    expect(queue.status).toBe(200);
+    expect(
+      queue.body.data.reports.some(
+        (report: { id: string }) => report.id === reportId,
+      ),
+    ).toBe(true);
+    const closed = await admin.agent
+      .post(`/api/v1/admin/trust/reports/${reportId}/resolved`)
+      .set(csrfHeaders(admin.csrfToken))
+      .send({});
+    expect(closed.status).toBe(200);
+    expect(closed.body.data.report.status).toBe("resolved");
   });
 });

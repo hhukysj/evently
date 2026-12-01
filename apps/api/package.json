@@ -12,7 +12,9 @@
     "db:verify-test-target": "tsx src/testing/verify-integration-database.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:migrate:integration": "node scripts/migrate-integration.mjs"
+    "db:migrate:integration": "node scripts/migrate-integration.mjs",
+    "seed:venueiq": "npm run build --workspace @evently/shared && npm run build && node dist/modules/venues/venueiq-seed-cli.js",
+    "test:venueiq:integration": "vitest run --config vitest.venueiq-integration.config.ts"
   },
   "dependencies": {
     "@evently/shared": "*",

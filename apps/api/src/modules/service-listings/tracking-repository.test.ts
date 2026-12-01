@@ -17,6 +17,7 @@ const listing: OwnerServiceListing = {
   priceAmountPaise: 1000,
   currency: "INR",
   publicationStatus: "draft",
+  visibility: "standard",
   moderationStatus: "visible",
   moderationReason: null,
   version: 1,

@@ -1,5 +1,7 @@
 import {
   bookingCancellationInputSchema,
+  bookingCompletionInputSchema,
+  reviewInputSchema,
   bookingMessageDtoSchema,
   bookingMessageInputSchema,
   bookingMessageListDtoSchema,
@@ -9,6 +11,7 @@ import {
   type BookingRequestCreationInput,
   type BookingRequestDto,
   type BookingCancellationInput,
+  type ReviewInput,
   type BookingMessageDto,
   type BookingMessageInput,
 } from "@evently/shared";
@@ -235,6 +238,62 @@ export async function cancelBookingRequest(
     );
   }
   return parseBookingRequest(data.bookingRequest);
+}
+
+export async function completeBookingRequest(
+  requestId: string,
+): Promise<BookingRequestDto> {
+  bookingCompletionInputSchema.parse({});
+  const csrfData = await requestJson("/api/v1/auth/csrf");
+  if (!isRecord(csrfData) || typeof csrfData.csrfToken !== "string") {
+    throw new BookingApiError("Could not prepare a secure request.", 502);
+  }
+  const data = await requestJson(
+    `/api/v1/bookings/${encodeURIComponent(requestId)}/complete`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": csrfData.csrfToken,
+      },
+      body: "{}",
+    },
+  );
+  if (!isRecord(data)) {
+    throw new BookingApiError(
+      "The server returned an invalid booking request.",
+      502,
+    );
+  }
+  return parseBookingRequest(data.bookingRequest);
+}
+
+export async function createBookingReview(
+  requestId: string,
+  input: ReviewInput,
+): Promise<void> {
+  const parsed = reviewInputSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new BookingApiError(
+      "Choose a rating from 1 to 5 and a valid comment.",
+      400,
+    );
+  }
+  const csrfData = await requestJson("/api/v1/auth/csrf");
+  if (!isRecord(csrfData) || typeof csrfData.csrfToken !== "string") {
+    throw new BookingApiError("Could not prepare a secure request.", 502);
+  }
+  await requestJson(
+    `/api/v1/bookings/${encodeURIComponent(requestId)}/review`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRF-Token": csrfData.csrfToken,
+      },
+      body: JSON.stringify(parsed.data),
+    },
+  );
 }
 
 export async function fetchBookingMessages(

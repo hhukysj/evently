@@ -38,6 +38,7 @@ interface AuthRouteConfiguration {
   appOrigin: string;
   cookieName: string;
   secureCookies: boolean;
+  loginRateLimit?: number;
   rateLimitStoreFactory?: RateLimitStoreFactory;
 }
 
@@ -269,7 +270,7 @@ export function createAuthRouter(configuration: AuthRouteConfiguration) {
 
   router.post(
     "/login",
-    authRateLimit(configuration, "login", 10),
+    authRateLimit(configuration, "login", configuration.loginRateLimit ?? 10),
     csrf,
     async (request, response, next) => {
       const parsed = loginSchema.safeParse(request.body);

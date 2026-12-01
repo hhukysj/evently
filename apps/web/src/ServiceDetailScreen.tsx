@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import {
   serviceCategories,
-  type PublicServiceListingDto,
+  type PublicServiceListingDetailDto,
 } from "@evently/shared";
 import {
   fetchPublicServiceListing,
@@ -9,17 +9,18 @@ import {
 } from "./public-service-listings-api.js";
 import type { CurrentUser } from "./auth-api.js";
 import { BookingRequestForm } from "./BookingScreens.js";
+import { ReportReviewControl } from "./TrustScreens.js";
 
 type DetailRequestState =
   | { key: string; status: "loading" }
   | { key: string; status: "error"; error: string }
-  | { key: string; status: "success"; listing: PublicServiceListingDto };
+  | { key: string; status: "success"; listing: PublicServiceListingDetailDto };
 
 const categoryNames = new Map(
   serviceCategories.map(({ slug, name }) => [slug, name]),
 );
 
-function priceText(listing: PublicServiceListingDto): string {
+function priceText(listing: PublicServiceListingDetailDto): string {
   if (listing.pricingMethod === "quote_only") {
     return "Request a quote";
   }
@@ -152,6 +153,11 @@ export function ServiceDetailScreen({
           <p className="eyebrow">
             {categoryNames.get(listing.category.slug) ?? listing.category.name}
           </p>
+          {listing.isSample && (
+            <p className="venue-sample-label">
+              Sample listing — demonstration only; not bookable
+            </p>
+          )}
           <h2 id="service-detail-title">{listing.title}</h2>
           <p className="public-service-location">
             {listing.city}
@@ -163,13 +169,64 @@ export function ServiceDetailScreen({
           {listing.provider.headline && (
             <p className="muted">{listing.provider.headline}</p>
           )}
+          <p className="public-review-summary">
+            {listing.provider.reviewSummary.reviewCount === 0
+              ? "Provider has no reviews yet"
+              : `Provider: ${listing.provider.reviewSummary.averageRating?.toFixed(1)} out of 5 · ${listing.provider.reviewSummary.reviewCount} ${listing.provider.reviewSummary.reviewCount === 1 ? "review" : "reviews"}`}
+          </p>
           <p className="public-service-detail-description">
             {listing.description}
           </p>
           <p className="public-service-price">{priceText(listing)}</p>
+          <p className="public-review-summary">
+            {listing.reviewSummary.reviewCount === 0
+              ? "No reviews yet"
+              : `${listing.reviewSummary.averageRating?.toFixed(1)} out of 5 · ${listing.reviewSummary.reviewCount} ${listing.reviewSummary.reviewCount === 1 ? "review" : "reviews"}`}
+          </p>
+          <p className="muted">
+            Service provider:{" "}
+            {listing.provider.reviewSummary.reviewCount === 0
+              ? "No reviews yet"
+              : `${listing.provider.reviewSummary.averageRating?.toFixed(1)} out of 5 from ${listing.provider.reviewSummary.reviewCount} ${listing.provider.reviewSummary.reviewCount === 1 ? "review" : "reviews"}`}
+          </p>
+          <section aria-label="Verified reviews" className="public-reviews">
+            <h3>Reviews from completed bookings</h3>
+            {listing.reviews.length === 0 ? (
+              <p className="muted">No published reviews yet.</p>
+            ) : (
+              <ul>
+                {listing.reviews.map((review) => (
+                  <li key={review.id}>
+                    <p>
+                      <strong>{review.rating} out of 5</strong> · Verified
+                      booking
+                    </p>
+                    {review.comment && <p>{review.comment}</p>}
+                    <time dateTime={review.createdAt}>
+                      {new Date(review.createdAt).toLocaleDateString()}
+                    </time>
+                    <ReportReviewControl
+                      user={user}
+                      targetType="review"
+                      targetId={review.id}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          <ReportReviewControl
+            user={user}
+            targetType="service_listing"
+            targetId={listing.id}
+          />
           {userLoading ? (
             <p className="muted" role="status">
               Checking your account…
+            </p>
+          ) : listing.isSample ? (
+            <p className="muted">
+              Sample listings cannot receive booking requests.
             </p>
           ) : user?.role === "customer" ? (
             <button
@@ -193,14 +250,18 @@ export function ServiceDetailScreen({
           )}
         </article>
       )}
-      {!loading && !error && listing && requestFormOpen && (
-        <BookingRequestForm
-          key={listing.id}
-          customer={user}
-          listingId={listing.id}
-          onClose={closeRequestForm}
-        />
-      )}
+      {!loading &&
+        !error &&
+        listing &&
+        !listing.isSample &&
+        requestFormOpen && (
+          <BookingRequestForm
+            key={listing.id}
+            customer={user}
+            listingId={listing.id}
+            onClose={closeRequestForm}
+          />
+        )}
     </section>
   );
 }

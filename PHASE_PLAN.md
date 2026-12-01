@@ -250,6 +250,56 @@ Exit gate:
 - Email failure cannot undo a booking.
 - Reports are persisted and reviewable.
 
+### Milestone M6 — Booking completion and verified reviews
+
+M6 adds the `accepted → completed` transition, recorded with its actor and
+time, booking status history, and an in-app notification. Customer confirmation
+and professional completion use a locked booking row so completion serializes
+with cancellation. A customer may submit one review only for their completed
+booking. Public discovery shows actual published review aggregates and verified
+reviews; new services display “No reviews yet.” Administrators can hide or
+restore reviews with an audit record.
+
+M6 exit criteria:
+
+- Only a participant can complete an accepted booking; stale concurrent
+  transitions return a conflict and preserve one valid final state.
+- Non-customers, non-participants, and customers with non-completed bookings
+  cannot create reviews; duplicate reviews are rejected by application logic
+  and the database constraint.
+- Public review lists and aggregates include only published reviews and expose
+  no private booking data.
+- Review moderation is administrator-only and audited.
+- Unit, API integration, and web component tests cover positive and negative
+  completion/review flows. Database integration verification is reported
+  separately from `npm run check`.
+
+### Milestone M7 — Production readiness and trust baseline
+
+M7 adds configured transactional email for verification and password recovery,
+public Terms, Privacy, Community Guidelines, and Support routes, user reports
+and an administrator review queue, and a launch runbook. Legal copy requires
+appropriate review before public launch; implementation does not substitute
+for legal approval.
+
+M7 exit criteria:
+
+- Configured production email delivery succeeds through the provider adapter;
+  missing or failed delivery returns a safe service-unavailable response.
+- Reports are authenticated, bounded, persisted, visible to administrators,
+  and resolved or dismissed with audit records.
+- Required trust pages are reachable publicly and support submission works.
+- `.env.example` contains required variable names only, without credentials;
+  deployment, migration, backup/restore, and single-city launch steps are
+  documented.
+- Staging deployment, backup restore, security checks, operational alerts,
+  cost/quota review, and legal review are complete before launch.
+
+Implementation status: M6/M7 source changes are present in this worktree.
+This does not mark either exit gate complete: checks and database integration
+verification are pending, production email configuration and delivery are
+unverified, and deployment, restore, operational, and legal reviews remain.
+
 ## Phase 8 — Admin and trust operations
 
 Tasks:

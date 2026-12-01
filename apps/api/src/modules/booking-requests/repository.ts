@@ -67,6 +67,10 @@ export type BookingCancellationResult =
   | { type: "conflict" }
   | { type: "actor_ineligible" };
 
+export type BookingCompletionResult =
+  | { type: "success"; bookingRequest: BookingRequestDto }
+  | { type: "missing" | "conflict" | "actor_ineligible" };
+
 export type BookingCreationResult =
   | { type: "created" | "replayed"; bookingRequest: BookingRequestDto }
   | {
@@ -112,6 +116,10 @@ export interface BookingRequestRepository {
     requestId: string,
     input: BookingCancellationInput,
   ): Promise<BookingCancellationResult>;
+  completeRequest(
+    actorUserId: string,
+    requestId: string,
+  ): Promise<BookingCompletionResult>;
   listMessages(
     actorUserId: string,
     requestId: string,
@@ -245,6 +253,16 @@ function toBookingRequestDto(
             reason: request.cancellationReason,
           }
         : null,
+    completion:
+      request.completedAt && request.completedByUserId
+        ? {
+            completedAt: request.completedAt.toISOString(),
+            completedByRole:
+              request.completedByUserId === request.customerUserId
+                ? "customer"
+                : "professional",
+          }
+        : null,
     statusHistory: history.map((entry) => ({
       id: entry.id,
       previousStatus: entry.previousStatus,
@@ -268,6 +286,9 @@ function toNotificationDto(
     id: notification.id,
     type: notification.type,
     bookingRequestId: notification.bookingRequestId,
+    eventBriefId: notification.eventBriefId,
+    eventBriefVenueId: notification.eventBriefVenueId,
+    venueClaimId: notification.venueClaimId,
     createdAt: notification.createdAt.toISOString(),
     readAt: notification.readAt?.toISOString() ?? null,
     messageId: notification.messageId,
@@ -355,11 +376,14 @@ export class PostgresBookingRequestRepository implements BookingRequestRepositor
           return { type: "unavailable_listing" };
         }
         const [providerReference] = await transaction
-          .select({ userId: professionalProfiles.userId })
+          .select({
+            userId: professionalProfiles.userId,
+            isSample: professionalProfiles.isSample,
+          })
           .from(professionalProfiles)
           .where(eq(professionalProfiles.id, listingReference.profileId))
           .limit(1);
-        if (!providerReference) {
+        if (!providerReference || providerReference.isSample) {
           return { type: "unavailable_listing" };
         }
         if (providerReference.userId === customerUserId) {
@@ -387,6 +411,7 @@ export class PostgresBookingRequestRepository implements BookingRequestRepositor
         if (
           !listing ||
           listing.professionalProfileId !== listingReference.profileId ||
+          listing.isSample ||
           listing.publicationStatus !== "published" ||
           listing.moderationStatus !== "visible"
         ) {
@@ -790,6 +815,102 @@ export class PostgresBookingRequestRepository implements BookingRequestRepositor
           ? updated.professionalUserId
           : updated.customerUserId,
         type: "booking_request_cancelled",
+        bookingRequestId: updated.id,
+      });
+      const history = await transaction
+        .select()
+        .from(bookingStatusHistory)
+        .where(eq(bookingStatusHistory.bookingRequestId, updated.id))
+        .orderBy(bookingStatusHistory.createdAt, bookingStatusHistory.id);
+      return {
+        type: "success",
+        bookingRequest: toBookingRequestDto(updated, history),
+      };
+    });
+  }
+
+  async completeRequest(
+    actorUserId: string,
+    requestId: string,
+  ): Promise<BookingCompletionResult> {
+    return this.database.transaction(async (transaction) => {
+      const [request] = await transaction
+        .select()
+        .from(bookingRequests)
+        .where(eq(bookingRequests.id, requestId))
+        .for("update");
+      if (!request) return { type: "missing" };
+
+      const [actor] = await transaction
+        .select({ id: users.id, role: users.role, status: users.status })
+        .from(users)
+        .where(eq(users.id, actorUserId))
+        .for("update");
+      if (!actor || actor.status !== "active") {
+        return { type: "actor_ineligible" };
+      }
+
+      const isCustomer =
+        actor.role === "customer" && request.customerUserId === actorUserId;
+      const isProfessional =
+        actor.role === "professional" &&
+        request.professionalUserId === actorUserId;
+      if (!isCustomer && !isProfessional) return { type: "missing" };
+      if (isProfessional) {
+        const [eligibleProfessional] = await transaction
+          .select({ id: users.id })
+          .from(users)
+          .where(
+            and(
+              eq(users.id, actorUserId),
+              eq(users.role, "professional"),
+              eq(users.status, "active"),
+              exists(
+                transaction
+                  .select({ one: sql`1` })
+                  .from(providerApplications)
+                  .where(
+                    and(
+                      eq(providerApplications.userId, users.id),
+                      eq(providerApplications.status, "approved"),
+                    ),
+                  ),
+              ),
+            ),
+          );
+        if (!eligibleProfessional) return { type: "actor_ineligible" };
+      }
+      if (request.status !== "accepted") return { type: "conflict" };
+
+      const now = new Date();
+      const [updated] = await transaction
+        .update(bookingRequests)
+        .set({
+          status: "completed",
+          completedAt: now,
+          completedByUserId: actorUserId,
+          updatedAt: now,
+        })
+        .where(
+          and(
+            eq(bookingRequests.id, requestId),
+            eq(bookingRequests.status, "accepted"),
+          ),
+        )
+        .returning();
+      if (!updated) return { type: "conflict" };
+
+      await transaction.insert(bookingStatusHistory).values({
+        bookingRequestId: updated.id,
+        previousStatus: "accepted",
+        newStatus: "completed",
+        actorUserId,
+      });
+      await transaction.insert(notifications).values({
+        recipientUserId: isCustomer
+          ? updated.professionalUserId
+          : updated.customerUserId,
+        type: "booking_request_completed",
         bookingRequestId: updated.id,
       });
       const history = await transaction

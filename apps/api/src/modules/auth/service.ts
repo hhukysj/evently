@@ -152,16 +152,24 @@ export class PasswordAuthService implements AuthService {
     );
 
     if (type === "email_verification") {
-      await this.emailDelivery.sendVerificationEmail({
+      try {
+        await this.emailDelivery.sendVerificationEmail({
+          email: user.email,
+          token,
+        });
+      } catch {
+        throw new EmailDeliveryUnavailableError();
+      }
+      return;
+    }
+    try {
+      await this.emailDelivery.sendPasswordResetEmail({
         email: user.email,
         token,
       });
-      return;
+    } catch {
+      throw new EmailDeliveryUnavailableError();
     }
-    await this.emailDelivery.sendPasswordResetEmail({
-      email: user.email,
-      token,
-    });
   }
 }
 

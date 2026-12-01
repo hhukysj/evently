@@ -34,7 +34,7 @@ export interface ProfessionalProfile {
   city: string;
   region: string | null;
   country: string;
-  status: "draft";
+  status: "draft" | "published";
   providerTypes: ProviderType[];
   createdAt: string;
   updatedAt: string;

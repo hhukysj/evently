@@ -56,6 +56,63 @@ afterEach(() => {
 });
 
 describe("public service routes", () => {
+  it("routes event briefs directly and preserves the return path for sign-in", async () => {
+    mockFetch({
+      "/api/v1/auth/me": () =>
+        jsonResponse({ error: { message: "Sign in" } }, 401),
+      "/api/v1/dev/email-inbox": () => jsonResponse({ data: { messages: [] } }),
+    });
+    setPath(
+      "/event-briefs?venueId=f2d6a75d-5ac2-45e2-bcec-3dca23dc7447&city=Mumbai",
+    );
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Your event briefs" }),
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: "Sign in to continue" })
+        .getAttribute("href"),
+    ).toBe(
+      "/login?returnTo=%2Fevent-briefs%3FvenueId%3Df2d6a75d-5ac2-45e2-bcec-3dca23dc7447%26city%3DMumbai",
+    );
+  });
+
+  it("routes the public planning hub directly and marks VenueIQ pages noindex", async () => {
+    mockFetch({
+      "/api/v1/auth/me": () =>
+        jsonResponse({ error: { message: "Sign in" } }, 401),
+      "/api/v1/dev/email-inbox": () => jsonResponse({ data: { messages: [] } }),
+    });
+    setPath("/plan");
+
+    render(<App />);
+
+    expect(
+      await screen.findByRole("heading", { name: "Plan an event" }),
+    ).toBeTruthy();
+    expect(
+      within(screen.getByRole("navigation", { name: "Account navigation" }))
+        .getByRole("link", { name: "Find venues" })
+        .getAttribute("href"),
+    ).toBe("/plan");
+    expect(
+      screen.getByRole("link", { name: "Cost estimator" }).getAttribute("href"),
+    ).toBe("/tools/cost-estimator");
+    expect(
+      screen
+        .getByRole("link", { name: "Discover public suppliers" })
+        .getAttribute("href"),
+    ).toBe("/suppliers");
+    await waitFor(() => {
+      expect(
+        document.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content,
+      ).toBe("noindex, nofollow");
+    });
+  });
+
   it("keeps discovery and signed-in provider navigation available at narrow widths", async () => {
     Object.defineProperty(window, "innerWidth", {
       configurable: true,
@@ -155,11 +212,16 @@ describe("public service routes", () => {
               pricingMethod: "quote_only",
               priceAmountPaise: null,
               currency: "INR",
+              isSample: false,
+              visibility: "standard",
               provider: {
                 displayName: "Local Event Studio",
                 slug: "local-event-studio",
                 headline: null,
+                reviewSummary: { averageRating: null, reviewCount: 0 },
               },
+              reviewSummary: { averageRating: null, reviewCount: 0 },
+              reviews: [],
             },
           },
         }),

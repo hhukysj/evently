@@ -34,6 +34,7 @@ export interface ProviderService {
     userId: string,
     input: ProfessionalProfilePatch,
   ): Promise<ProfessionalProfile | undefined>;
+  publishOwnProfile(userId: string): Promise<ProfessionalProfile | undefined>;
 }
 
 export class MarketplaceProviderService implements ProviderService {
@@ -87,5 +88,9 @@ export class MarketplaceProviderService implements ProviderService {
     input: ProfessionalProfilePatch,
   ): Promise<ProfessionalProfile | undefined> {
     return this.providers.updateProfessionalProfile(userId, input, new Date());
+  }
+
+  publishOwnProfile(userId: string): Promise<ProfessionalProfile | undefined> {
+    return this.providers.publishProfessionalProfile(userId, new Date());
   }
 }

@@ -26,11 +26,15 @@ const fixedListing: PublicServiceListingDto = {
   pricingMethod: "fixed",
   priceAmountPaise: 125000,
   currency: "INR",
+  isSample: false,
+  visibility: "standard",
   provider: {
     displayName: "Local Event Studio",
     slug: "local-event-studio",
     headline: "Planning for community celebrations",
+    reviewSummary: { averageRating: null, reviewCount: 0 },
   },
+  reviewSummary: { averageRating: null, reviewCount: 0 },
 };
 
 const quoteListing: PublicServiceListingDto = {
@@ -128,9 +132,8 @@ describe("public service discovery", () => {
       screen.getByText(/Thoughtful planning and coordination/),
     ).toBeTruthy();
     expect(screen.getByText(/₹1,250\.00/)).toBeTruthy();
-    expect(
-      screen.queryByText(/rating|reviews|verified|available today/i),
-    ).toBeNull();
+    expect(screen.getByText("Provider has no reviews yet")).toBeTruthy();
+    expect(screen.getByText("No reviews yet")).toBeTruthy();
     expect(
       screen
         .getByRole("link", { name: "View service details" })
@@ -233,11 +236,49 @@ describe("public service discovery", () => {
 });
 
 describe("public service details", () => {
+  it("labels sample listings and disables booking actions", async () => {
+    const sampleListing = { ...fixedListing, isSample: true };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() =>
+        Promise.resolve(
+          jsonResponse({
+            data: { listing: { ...sampleListing, reviews: [] } },
+          }),
+        ),
+      ),
+    );
+
+    render(
+      <ServiceDetailScreen
+        listingId={sampleListing.id}
+        user={{
+          id: "7528f841-005a-4da9-ad77-c48c8213e857",
+          email: "customer@example.test",
+          role: "customer",
+          createdAt: "2026-01-01T00:00:00.000Z",
+        }}
+      />,
+    );
+
+    expect(
+      await screen.findByText(/Sample listing — demonstration only/),
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Sample listings cannot receive booking requests."),
+    ).toBeTruthy();
+    expect(
+      screen.queryByRole("button", { name: "Request booking" }),
+    ).toBeNull();
+  });
+
   it("shows the API listing and a route back to discovery", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(() =>
-        Promise.resolve(jsonResponse({ data: { listing: fixedListing } })),
+        Promise.resolve(
+          jsonResponse({ data: { listing: { ...fixedListing, reviews: [] } } }),
+        ),
       ),
     );
     window.history.replaceState(
@@ -262,6 +303,7 @@ describe("public service details", () => {
       await screen.findByRole("heading", { name: fixedListing.title }),
     ).toBeTruthy();
     expect(screen.getByText("Planning and coordination")).toBeTruthy();
+    expect(screen.getAllByText("No reviews yet").length).toBeGreaterThan(0);
     expect(screen.getByText("Pune, Maharashtra")).toBeTruthy();
     expect(screen.getByText(fixedListing.description)).toBeTruthy();
     expect(

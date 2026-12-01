@@ -1021,15 +1021,19 @@ describe("PostgreSQL service listing API", () => {
       "currency",
       "description",
       "id",
+      "isSample",
       "priceAmountPaise",
       "pricingMethod",
       "provider",
       "region",
+      "reviewSummary",
+      "reviews",
       "title",
+      "visibility",
     ]);
     expect(
       Object.keys(publicResponse.body.data.listing.provider).sort(),
-    ).toEqual(["displayName", "headline", "slug"]);
+    ).toEqual(["displayName", "headline", "reviewSummary", "slug"]);
     for (const privateField of [
       "userId",
       "professionalProfileId",

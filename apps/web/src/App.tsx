@@ -16,9 +16,35 @@ import { AdminServiceListingsScreen } from "./AdminServiceListingsScreen.js";
 import { ServiceDiscoveryScreen } from "./ServiceDiscoveryScreen.js";
 import { ServiceDetailScreen } from "./ServiceDetailScreen.js";
 import {
+  AdminTrustScreen,
+  CommunityGuidelinesScreen,
+  ContactSupportScreen,
+  PrivacyScreen,
+  TermsScreen,
+} from "./TrustScreens.js";
+import {
   CustomerBookingRequestsScreen,
   ProfessionalBookingRequestsScreen,
 } from "./BookingScreens.js";
+import {
+  HallFinderScreen,
+  PlanningHubScreen,
+  VenueCompareScreen,
+  VenueDetailScreen,
+  VenueDiscoveryScreen,
+  VenueFeatureDeferredScreen,
+} from "./VenueScreens.js";
+import {
+  CostEstimatorScreen,
+  GroupTravelScreen,
+} from "./VenuePlanningScreens.js";
+import { EventBriefsScreen } from "./EventBriefsScreen.js";
+import {
+  PublicSupplierProfileScreen,
+  SupplierDirectoryScreen,
+  SupplierPortalScreen,
+} from "./SupplierScreens.js";
+import { AdminVenueGovernanceScreen } from "./AdminVenueGovernanceScreen.js";
 
 type AuthPage =
   | "home"
@@ -35,15 +61,47 @@ type AuthPage =
   | "service-discovery"
   | "service-detail"
   | "customer-booking-requests"
-  | "professional-booking-requests";
+  | "professional-booking-requests"
+  | "admin-trust"
+  | "admin-venue-governance"
+  | "terms"
+  | "privacy"
+  | "community-guidelines"
+  | "contact-support";
+
+type VenuePage =
+  | "planning-hub"
+  | "venue-discovery"
+  | "venue-detail"
+  | "hall-finder"
+  | "venue-compare"
+  | "cost-estimator"
+  | "group-travel"
+  | "event-briefs"
+  | "venue-feature-deferred";
+
+type SupplierPage = "supplier-hub" | "supplier-directory" | "supplier-profile";
+
+type AppPage = AuthPage | VenuePage | SupplierPage;
 
 type AuthFlowPage = Extract<
   AuthPage,
   "register" | "login" | "verify-email" | "forgot-password" | "reset-password"
 >;
 
-function currentPage(): AuthPage {
+function currentPage(): AppPage {
   const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (path === "/venues/compare" || path === "/compare") return "venue-compare";
+  if (path === "/plan") return "planning-hub";
+  if (path === "/venues") return "venue-discovery";
+  if (path.startsWith("/venues/")) return "venue-detail";
+  if (path === "/halls") return "hall-finder";
+  if (path === "/tools/cost-estimator") return "cost-estimator";
+  if (path === "/tools/travel") return "group-travel";
+  if (path === "/event-briefs") return "event-briefs";
+  if (path === "/supplier") return "supplier-hub";
+  if (path === "/suppliers") return "supplier-directory";
+  if (path.startsWith("/suppliers/")) return "supplier-profile";
   if (path === "/services") {
     return "service-discovery";
   }
@@ -75,8 +133,30 @@ function currentPage(): AuthPage {
       return "customer-booking-requests";
     case "/professional/booking-requests":
       return "professional-booking-requests";
+    case "/admin/trust":
+      return "admin-trust";
+    case "/admin/venues":
+      return "admin-venue-governance";
+    case "/terms":
+      return "terms";
+    case "/privacy":
+      return "privacy";
+    case "/community-guidelines":
+      return "community-guidelines";
+    case "/contact":
+      return "contact-support";
     default:
       return "home";
+  }
+}
+
+function currentVenueId(): string {
+  const path = window.location.pathname.replace(/\/+$/, "");
+  const encodedId = path.slice("/venues/".length);
+  try {
+    return decodeURIComponent(encodedId);
+  } catch {
+    return encodedId;
   }
 }
 
@@ -91,9 +171,17 @@ function safePostLoginPath(value: string | null): string | undefined {
       /^\/services\/[^/]+$/.test(target.pathname) &&
       target.searchParams.get("requestBooking") === "1";
     const isCustomerRequests = target.pathname === "/booking-requests";
+    const isEventBriefs = target.pathname === "/event-briefs";
+    const isSupplierHub = target.pathname === "/supplier";
     const isProfessionalRequests =
       target.pathname === "/professional/booking-requests";
-    if (!isServiceReturn && !isCustomerRequests && !isProfessionalRequests) {
+    if (
+      !isServiceReturn &&
+      !isCustomerRequests &&
+      !isProfessionalRequests &&
+      !isEventBriefs &&
+      !isSupplierHub
+    ) {
       return undefined;
     }
     return `${target.pathname}${target.search}`;
@@ -112,6 +200,16 @@ function currentServiceListingId(): string {
   }
 }
 
+function currentSupplierSlug(): string {
+  const path = window.location.pathname.replace(/\/+$/, "");
+  const encodedSlug = path.slice("/suppliers/".length);
+  try {
+    return decodeURIComponent(encodedSlug);
+  } catch {
+    return encodedSlug;
+  }
+}
+
 function tokenFromUrl(): string {
   return new URLSearchParams(window.location.search).get("token") ?? "";
 }
@@ -124,6 +222,33 @@ export default function App() {
   const [inboxRevision, setInboxRevision] = useState(0);
   const [logoutLoading, setLogoutLoading] = useState(false);
   const [authScreenRevision, setAuthScreenRevision] = useState(0);
+
+  useEffect(() => {
+    const venuePages: readonly string[] = [
+      "planning-hub",
+      "venue-discovery",
+      "venue-detail",
+      "hall-finder",
+      "venue-compare",
+      "event-briefs",
+      "venue-feature-deferred",
+      "supplier-hub",
+    ];
+    if (!venuePages.includes(page)) return;
+    let robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const created = robots === null;
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.name = "robots";
+      document.head.append(robots);
+    }
+    const previous = robots.content;
+    robots.content = "noindex, nofollow";
+    return () => {
+      if (created) robots?.remove();
+      else if (robots) robots.content = previous;
+    };
+  }, [page]);
 
   useEffect(() => {
     let active = true;
@@ -170,6 +295,20 @@ export default function App() {
         </a>
         <nav aria-label="Account navigation">
           <a
+            href="/plan"
+            aria-current={
+              page === "planning-hub" ||
+              page === "venue-discovery" ||
+              page === "venue-detail" ||
+              page === "hall-finder" ||
+              page === "venue-compare"
+                ? "page"
+                : undefined
+            }
+          >
+            Find venues
+          </a>
+          <a
             href="/services"
             aria-current={
               page === "service-discovery" || page === "service-detail"
@@ -179,12 +318,23 @@ export default function App() {
           >
             Discover services
           </a>
+          <a
+            href="/suppliers"
+            aria-current={
+              page === "supplier-directory" || page === "supplier-profile"
+                ? "page"
+                : undefined
+            }
+          >
+            Suppliers
+          </a>
           {user ? (
             <>
               <span className="signed-in">{user.email}</span>
               {user.role === "customer" && (
                 <>
                   <a href="/booking-requests">My booking requests</a>
+                  <a href="/event-briefs">My event briefs</a>
                   <a href="/provider/apply">Apply as a provider</a>
                 </>
               )}
@@ -193,12 +343,15 @@ export default function App() {
                   <a href="/professional/profile">Professional profile</a>
                   <a href="/professional/services">Manage services</a>
                   <a href="/professional/booking-requests">Incoming requests</a>
+                  <a href="/supplier">Supplier workspace</a>
                 </>
               )}
               {user.role === "admin" && (
                 <>
                   <a href="/admin/provider-applications">Review applications</a>
                   <a href="/admin/service-listings">Review service listings</a>
+                  <a href="/admin/trust">Reports and reviews</a>
+                  <a href="/admin/venues">Venue governance</a>
                 </>
               )}
               <button
@@ -223,23 +376,68 @@ export default function App() {
 
       <section
         className={
-          page === "service-discovery" || page === "service-detail"
+          page === "service-discovery" ||
+          page === "service-detail" ||
+          page === "planning-hub" ||
+          page === "venue-discovery" ||
+          page === "venue-detail" ||
+          page === "hall-finder" ||
+          page === "venue-compare" ||
+          page === "event-briefs" ||
+          page === "venue-feature-deferred" ||
+          page === "supplier-hub" ||
+          page === "supplier-directory" ||
+          page === "supplier-profile"
             ? "public-page-layout"
             : "auth-layout"
         }
         aria-labelledby="page-title"
       >
-        {page === "service-discovery" || page === "service-detail" ? (
+        {page === "service-discovery" ||
+        page === "service-detail" ||
+        page === "planning-hub" ||
+        page === "venue-discovery" ||
+        page === "venue-detail" ||
+        page === "hall-finder" ||
+        page === "venue-compare" ||
+        page === "event-briefs" ||
+        page === "venue-feature-deferred" ||
+        page === "supplier-hub" ||
+        page === "supplier-directory" ||
+        page === "supplier-profile" ? (
           <div className="public-page-content">
             <p className="eyebrow">Evently services</p>
             <h1 id="page-title">
               {page === "service-discovery"
                 ? "Discover services"
-                : "Service details"}
+                : page === "planning-hub"
+                  ? "Plan an event"
+                  : page === "venue-discovery"
+                    ? "Find venues"
+                    : page === "venue-detail"
+                      ? "Venue details"
+                      : page === "hall-finder"
+                        ? "Find halls"
+                        : page === "venue-compare"
+                          ? "Compare venues"
+                          : page === "event-briefs"
+                            ? "Your event briefs"
+                            : page === "supplier-hub"
+                              ? "Supplier workspace"
+                              : page === "supplier-directory"
+                                ? "Discover suppliers"
+                                : page === "supplier-profile"
+                                  ? "Supplier profile"
+                                  : "Planning tools"}
             </h1>
             <p className="public-page-intro">
-              Browse published event services and compare their real
-              descriptions and prices.
+              {page === "service-discovery" || page === "service-detail"
+                ? "Browse published event services and compare their real descriptions and prices."
+                : page === "event-briefs"
+                  ? "Create, save and manage your event requirements and shortlisted venues."
+                  : page === "supplier-hub"
+                    ? "Manage venue claims, event brief responses, listings, gallery and public offers."
+                    : "Browse venue and hall information from the current catalog. Specifications and indicative rates require confirmation."}
             </p>
           </div>
         ) : (
@@ -265,6 +463,9 @@ export default function App() {
             )}
             {page === "home" && (
               <div className="home-actions">
+                <a className="button" href="/plan">
+                  Plan with venues
+                </a>
                 <a className="button" href="/services">
                   Discover services
                 </a>
@@ -316,6 +517,24 @@ export default function App() {
             userLoading={userLoading}
           />
         )}
+        {page === "planning-hub" && <PlanningHubScreen />}
+        {page === "venue-discovery" && <VenueDiscoveryScreen />}
+        {page === "venue-detail" && (
+          <VenueDetailScreen venueId={currentVenueId()} />
+        )}
+        {page === "hall-finder" && <HallFinderScreen />}
+        {page === "venue-compare" && <VenueCompareScreen />}
+        {page === "cost-estimator" && <CostEstimatorScreen />}
+        {page === "group-travel" && <GroupTravelScreen />}
+        {page === "event-briefs" && (
+          <EventBriefsScreen user={user} userLoading={userLoading} />
+        )}
+        {page === "supplier-hub" && <SupplierPortalScreen user={user} />}
+        {page === "supplier-directory" && <SupplierDirectoryScreen />}
+        {page === "supplier-profile" && (
+          <PublicSupplierProfileScreen slug={currentSupplierSlug()} />
+        )}
+        {page === "venue-feature-deferred" && <VenueFeatureDeferredScreen />}
         {page === "customer-booking-requests" && (
           <CustomerBookingRequestsScreen
             user={user}
@@ -328,6 +547,14 @@ export default function App() {
             userLoading={userLoading}
           />
         )}
+        {page === "admin-trust" && <AdminTrustScreen user={user} />}
+        {page === "admin-venue-governance" && (
+          <AdminVenueGovernanceScreen user={user} />
+        )}
+        {page === "terms" && <TermsScreen />}
+        {page === "privacy" && <PrivacyScreen />}
+        {page === "community-guidelines" && <CommunityGuidelinesScreen />}
+        {page === "contact-support" && <ContactSupportScreen user={user} />}
         {page !== "home" &&
           page !== "provider-application" &&
           page !== "admin-provider-applications" &&
@@ -337,7 +564,25 @@ export default function App() {
           page !== "service-discovery" &&
           page !== "service-detail" &&
           page !== "customer-booking-requests" &&
-          page !== "professional-booking-requests" && (
+          page !== "professional-booking-requests" &&
+          page !== "admin-trust" &&
+          page !== "admin-venue-governance" &&
+          page !== "terms" &&
+          page !== "privacy" &&
+          page !== "community-guidelines" &&
+          page !== "contact-support" &&
+          page !== "planning-hub" &&
+          page !== "venue-discovery" &&
+          page !== "venue-detail" &&
+          page !== "hall-finder" &&
+          page !== "venue-compare" &&
+          page !== "cost-estimator" &&
+          page !== "group-travel" &&
+          page !== "event-briefs" &&
+          page !== "venue-feature-deferred" &&
+          page !== "supplier-hub" &&
+          page !== "supplier-directory" &&
+          page !== "supplier-profile" && (
             <AuthScreen
               key={`${page}-${authScreenRevision}`}
               onAuthenticated={setUser}
@@ -347,6 +592,15 @@ export default function App() {
             />
           )}
       </section>
+
+      <footer className="site-footer">
+        <nav aria-label="Trust and support">
+          <a href="/terms">Terms of Service</a>
+          <a href="/privacy">Privacy Policy</a>
+          <a href="/community-guidelines">Community Guidelines</a>
+          <a href="/contact">Contact and Support</a>
+        </nav>
+      </footer>
 
       {import.meta.env.DEV && <DevelopmentInbox revision={inboxRevision} />}
     </main>

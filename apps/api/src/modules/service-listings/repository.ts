@@ -1,10 +1,21 @@
-import { and, count, desc, eq, exists, ilike, sql } from "drizzle-orm";
+import {
+  and,
+  avg,
+  count,
+  desc,
+  eq,
+  exists,
+  ilike,
+  inArray,
+  sql,
+} from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import * as schema from "../../db/schema.js";
 import {
   adminAuditLogs,
   professionalProfiles,
   providerApplications,
+  reviews,
   serviceCategories,
   serviceListings,
   users,
@@ -13,6 +24,7 @@ import type {
   AdminServiceListingQuery,
   ProviderServiceListingQuery,
   PublicServiceListingQuery,
+  PublicReviewDto,
   ServiceListingInput,
   ServiceListingPatch,
 } from "@evently/shared";
@@ -36,6 +48,7 @@ export interface OwnerServiceListing {
   priceAmountPaise: number | null;
   currency: string;
   publicationStatus: Listing["publicationStatus"];
+  visibility: Listing["visibility"];
   moderationStatus: Listing["moderationStatus"];
   moderationReason: string | null;
   version: number;
@@ -53,11 +66,16 @@ export interface PublicServiceListing {
   pricingMethod: Listing["pricingMethod"];
   priceAmountPaise: number | null;
   currency: string;
+  isSample: boolean;
+  visibility: Listing["visibility"];
   provider: {
     displayName: string;
     slug: string;
     headline: string | null;
+    reviewSummary: { averageRating: number | null; reviewCount: number };
   };
+  reviewSummary: { averageRating: number | null; reviewCount: number };
+  reviews?: PublicReviewDto[];
 }
 
 export interface AdminServiceListing {
@@ -111,6 +129,7 @@ function ownerListing(listing: Listing): OwnerServiceListing {
     priceAmountPaise: listing.priceAmountPaise,
     currency: listing.currency,
     publicationStatus: listing.publicationStatus,
+    visibility: listing.visibility,
     moderationStatus: listing.moderationStatus,
     moderationReason: listing.moderationReason,
     version: listing.version,
@@ -610,6 +629,7 @@ export class PostgresServiceListingRepository {
           providerDisplayName: professionalProfiles.displayName,
           providerSlug: professionalProfiles.slug,
           providerHeadline: professionalProfiles.headline,
+          providerIsSample: professionalProfiles.isSample,
         })
         .from(serviceListings)
         .innerJoin(
@@ -627,6 +647,89 @@ export class PostgresServiceListingRepository {
         .offset((query.page - 1) * query.pageSize),
     ]);
 
+    const summaries = rows.length
+      ? await this.database
+          .select({
+            listingId: reviews.serviceListingId,
+            reviewCount: count(),
+            averageRating: avg(reviews.rating),
+          })
+          .from(reviews)
+          .innerJoin(
+            serviceListings,
+            eq(serviceListings.id, reviews.serviceListingId),
+          )
+          .innerJoin(
+            professionalProfiles,
+            eq(professionalProfiles.id, reviews.professionalProfileId),
+          )
+          .where(
+            and(
+              inArray(
+                reviews.serviceListingId,
+                rows.map(({ listing }) => listing.id),
+              ),
+              eq(reviews.moderationStatus, "published"),
+              eq(serviceListings.isSample, false),
+              eq(professionalProfiles.isSample, false),
+            ),
+          )
+          .groupBy(reviews.serviceListingId)
+      : [];
+    const summaryByListing = new Map(
+      summaries.map((summary) => [
+        summary.listingId,
+        {
+          reviewCount: summary.reviewCount,
+          averageRating:
+            summary.averageRating === null
+              ? null
+              : Number(summary.averageRating),
+        },
+      ]),
+    );
+    const providerSummaries = rows.length
+      ? await this.database
+          .select({
+            profileId: reviews.professionalProfileId,
+            reviewCount: count(),
+            averageRating: avg(reviews.rating),
+          })
+          .from(reviews)
+          .innerJoin(
+            serviceListings,
+            eq(serviceListings.id, reviews.serviceListingId),
+          )
+          .innerJoin(
+            professionalProfiles,
+            eq(professionalProfiles.id, reviews.professionalProfileId),
+          )
+          .where(
+            and(
+              inArray(
+                reviews.professionalProfileId,
+                rows.map(({ listing }) => listing.professionalProfileId),
+              ),
+              eq(reviews.moderationStatus, "published"),
+              eq(serviceListings.isSample, false),
+              eq(professionalProfiles.isSample, false),
+            ),
+          )
+          .groupBy(reviews.professionalProfileId)
+      : [];
+    const summaryByProfessional = new Map(
+      providerSummaries.map((summary) => [
+        summary.profileId,
+        {
+          reviewCount: summary.reviewCount,
+          averageRating:
+            summary.averageRating === null
+              ? null
+              : Number(summary.averageRating),
+        },
+      ]),
+    );
+
     return {
       total: totalResult[0]?.total ?? 0,
       listings: rows.map(
@@ -637,6 +740,7 @@ export class PostgresServiceListingRepository {
           providerDisplayName,
           providerSlug,
           providerHeadline,
+          providerIsSample,
         }) => ({
           id: listing.id,
           title: listing.title,
@@ -647,11 +751,26 @@ export class PostgresServiceListingRepository {
           pricingMethod: listing.pricingMethod,
           priceAmountPaise: listing.priceAmountPaise,
           currency: listing.currency,
+          isSample: listing.isSample || providerIsSample,
+          visibility: listing.visibility,
           provider: {
             displayName: providerDisplayName,
             slug: providerSlug,
             headline: providerHeadline,
+            reviewSummary: providerIsSample
+              ? { averageRating: null, reviewCount: 0 }
+              : (summaryByProfessional.get(listing.professionalProfileId) ?? {
+                  averageRating: null,
+                  reviewCount: 0,
+                }),
           },
+          reviewSummary:
+            listing.isSample || providerIsSample
+              ? { averageRating: null, reviewCount: 0 }
+              : (summaryByListing.get(listing.id) ?? {
+                  averageRating: null,
+                  reviewCount: 0,
+                }),
         }),
       ),
     };
@@ -668,6 +787,7 @@ export class PostgresServiceListingRepository {
         providerDisplayName: professionalProfiles.displayName,
         providerSlug: professionalProfiles.slug,
         providerHeadline: professionalProfiles.headline,
+        providerIsSample: professionalProfiles.isSample,
       })
       .from(serviceListings)
       .innerJoin(
@@ -681,32 +801,131 @@ export class PostgresServiceListingRepository {
       )
       .where(
         and(
-          this.publicFilters({ page: 1, pageSize: 1 }),
+          this.publicFilters({ page: 1, pageSize: 1 }, false),
           eq(serviceListings.id, listingId),
         ),
       )
       .limit(1);
-    return row
-      ? {
-          id: row.listing.id,
-          title: row.listing.title,
-          description: row.listing.description,
-          category: { slug: row.categorySlug, name: row.categoryName },
-          city: row.listing.city,
-          region: row.listing.region,
-          pricingMethod: row.listing.pricingMethod,
-          priceAmountPaise: row.listing.priceAmountPaise,
-          currency: row.listing.currency,
-          provider: {
-            displayName: row.providerDisplayName,
-            slug: row.providerSlug,
-            headline: row.providerHeadline,
-          },
-        }
-      : undefined;
+    if (!row) return undefined;
+    const [summary] = await this.database
+      .select({
+        reviewCount: count(),
+        averageRating: avg(reviews.rating),
+      })
+      .from(reviews)
+      .innerJoin(
+        serviceListings,
+        eq(serviceListings.id, reviews.serviceListingId),
+      )
+      .innerJoin(
+        professionalProfiles,
+        eq(professionalProfiles.id, reviews.professionalProfileId),
+      )
+      .where(
+        and(
+          eq(reviews.serviceListingId, row.listing.id),
+          eq(reviews.moderationStatus, "published"),
+          eq(serviceListings.isSample, false),
+          eq(professionalProfiles.isSample, false),
+        ),
+      );
+    const [providerSummary] = await this.database
+      .select({
+        reviewCount: count(),
+        averageRating: avg(reviews.rating),
+      })
+      .from(reviews)
+      .innerJoin(
+        serviceListings,
+        eq(serviceListings.id, reviews.serviceListingId),
+      )
+      .innerJoin(
+        professionalProfiles,
+        eq(professionalProfiles.id, reviews.professionalProfileId),
+      )
+      .where(
+        and(
+          eq(reviews.professionalProfileId, row.listing.professionalProfileId),
+          eq(reviews.moderationStatus, "published"),
+          eq(serviceListings.isSample, false),
+          eq(professionalProfiles.isSample, false),
+        ),
+      );
+    const publishedReviews =
+      row.listing.isSample || row.providerIsSample
+        ? []
+        : await this.database
+            .select({
+              id: reviews.id,
+              rating: reviews.rating,
+              comment: reviews.comment,
+              createdAt: reviews.createdAt,
+            })
+            .from(reviews)
+            .innerJoin(
+              serviceListings,
+              eq(serviceListings.id, reviews.serviceListingId),
+            )
+            .innerJoin(
+              professionalProfiles,
+              eq(professionalProfiles.id, reviews.professionalProfileId),
+            )
+            .where(
+              and(
+                eq(reviews.serviceListingId, row.listing.id),
+                eq(reviews.moderationStatus, "published"),
+                eq(serviceListings.isSample, false),
+                eq(professionalProfiles.isSample, false),
+              ),
+            )
+            .orderBy(desc(reviews.createdAt), desc(reviews.id))
+            .limit(10);
+    return {
+      id: row.listing.id,
+      title: row.listing.title,
+      description: row.listing.description,
+      category: { slug: row.categorySlug, name: row.categoryName },
+      city: row.listing.city,
+      region: row.listing.region,
+      pricingMethod: row.listing.pricingMethod,
+      priceAmountPaise: row.listing.priceAmountPaise,
+      currency: row.listing.currency,
+      isSample: row.listing.isSample || row.providerIsSample,
+      visibility: row.listing.visibility,
+      provider: {
+        displayName: row.providerDisplayName,
+        slug: row.providerSlug,
+        headline: row.providerHeadline,
+        reviewSummary: {
+          reviewCount: row.providerIsSample
+            ? 0
+            : (providerSummary?.reviewCount ?? 0),
+          averageRating:
+            row.providerIsSample || providerSummary?.averageRating == null
+              ? null
+              : Number(providerSummary.averageRating),
+        },
+      },
+      reviewSummary: {
+        reviewCount: row.listing.isSample ? 0 : (summary?.reviewCount ?? 0),
+        averageRating:
+          row.listing.isSample || summary?.averageRating == null
+            ? null
+            : Number(summary.averageRating),
+      },
+      reviews: publishedReviews.map((review) => ({
+        id: review.id,
+        rating: review.rating,
+        comment: review.comment,
+        createdAt: review.createdAt.toISOString(),
+      })),
+    };
   }
 
-  private publicFilters(query: PublicServiceListingQuery) {
+  private publicFilters(
+    query: PublicServiceListingQuery,
+    excludeReduced = true,
+  ) {
     const conditions = [
       eq(serviceListings.publicationStatus, "published"),
       eq(serviceListings.moderationStatus, "visible"),
@@ -724,6 +943,9 @@ export class PostgresServiceListingRepository {
           ),
       ),
     ];
+    if (excludeReduced) {
+      conditions.push(eq(serviceListings.visibility, "standard"));
+    }
     if (query.categorySlug) {
       conditions.push(eq(serviceListings.categorySlug, query.categorySlug));
     }

@@ -10,6 +10,7 @@ import type {
 import type {
   BookingDecisionResult,
   BookingCancellationResult,
+  BookingCompletionResult,
   BookingRequestRepository,
 } from "./repository.js";
 
@@ -44,6 +45,10 @@ export interface BookingService {
     requestId: string,
     input: BookingCancellationInput,
   ): Promise<BookingCancellationResult>;
+  completeRequest(
+    actorUserId: string,
+    requestId: string,
+  ): Promise<BookingCompletionResult>;
   listMessages(
     actorUserId: string,
     requestId: string,
@@ -107,6 +112,10 @@ export class MarketplaceBookingService implements BookingService {
     input: BookingCancellationInput,
   ) {
     return this.bookings.cancelRequest(actorUserId, requestId, input);
+  }
+
+  completeRequest(actorUserId: string, requestId: string) {
+    return this.bookings.completeRequest(actorUserId, requestId);
   }
 
   listMessages(

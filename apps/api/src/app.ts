@@ -34,6 +34,28 @@ import {
   createProfessionalBookingRequestRouter,
 } from "./modules/booking-requests/routes.js";
 import type { BookingService } from "./modules/booking-requests/service.js";
+import {
+  createAdminTrustRouter,
+  createCustomerReviewRouter,
+  createPublicReviewRouter,
+  createReportRouter,
+} from "./modules/trust/routes.js";
+import type { TrustService } from "./modules/trust/service.js";
+import {
+  createPublicHallRouter,
+  createPublicVenueRouter,
+} from "./modules/venues/routes.js";
+import type { VenueService } from "./modules/venues/service.js";
+import { createAdminVenueGovernanceRouter } from "./modules/venues/governance-routes.js";
+import type { VenueGovernanceService } from "./modules/venues/governance-service.js";
+import { createEventBriefRouter } from "./modules/event-briefs/routes.js";
+import type { EventBriefService } from "./modules/event-briefs/service.js";
+import {
+  createPublicSupplierRouter,
+  createSupplierPortalRouter,
+  createVenueClaimRouter,
+} from "./modules/suppliers/routes.js";
+import type { SupplierService } from "./modules/suppliers/service.js";
 
 export interface DatabaseProbe {
   query: (query: "SELECT 1") => Promise<unknown>;
@@ -44,7 +66,13 @@ export interface AuthAppConfiguration {
   providerService?: ProviderService;
   serviceListingService?: ServiceListingService;
   bookingService?: BookingService;
+  trustService?: TrustService;
+  venueService?: VenueService;
+  venueGovernanceService?: VenueGovernanceService;
+  eventBriefService?: EventBriefService;
+  supplierService?: SupplierService;
   environment: "development" | "test" | "production";
+  developmentLoginRateLimit?: number;
   developmentEmailInbox?: DevelopmentEmailInbox;
   sessionStore: session.Store;
   sessionSecret: string;
@@ -84,6 +112,15 @@ export function createApp(
   if (authConfiguration && authConfiguration.trustProxyHops > 0) {
     app.set("trust proxy", authConfiguration.trustProxyHops);
   }
+  app.use((request: Request, _response: Response, next) => {
+    if (!request.ip) {
+      Object.defineProperty(request, "ip", {
+        configurable: true,
+        value: request.socket.remoteAddress ?? "127.0.0.1",
+      });
+    }
+    next();
+  });
   app.use((_request: Request, response: Response, next) => {
     response.locals.requestId = randomUUID();
     next();
@@ -147,6 +184,10 @@ export function createApp(
         appOrigin: authConfiguration.appOrigin,
         cookieName: authConfiguration.cookieName,
         secureCookies: authConfiguration.secureCookies,
+        ...(authConfiguration.environment === "development" &&
+        authConfiguration.developmentLoginRateLimit !== undefined
+          ? { loginRateLimit: authConfiguration.developmentLoginRateLimit }
+          : {}),
         rateLimitStoreFactory: authConfiguration.rateLimitStoreFactory,
       }),
     );
@@ -206,6 +247,85 @@ export function createApp(
       authApi.use(
         "/bookings",
         createBookingLifecycleRouter(bookingRouteConfiguration),
+      );
+    }
+    if (authConfiguration.trustService) {
+      const trustRouteConfiguration = {
+        authService: authConfiguration.service,
+        trustService: authConfiguration.trustService,
+        appOrigin: authConfiguration.appOrigin,
+        cookieName: authConfiguration.cookieName,
+        secureCookies: authConfiguration.secureCookies,
+        rateLimitStoreFactory: authConfiguration.rateLimitStoreFactory,
+      };
+      authApi.use(
+        "/service-listings",
+        createPublicReviewRouter(trustRouteConfiguration),
+      );
+      authApi.use(
+        "/bookings",
+        createCustomerReviewRouter(trustRouteConfiguration),
+      );
+      authApi.use("/reports", createReportRouter(trustRouteConfiguration));
+      authApi.use(
+        "/admin/trust",
+        createAdminTrustRouter(trustRouteConfiguration),
+      );
+    }
+    if (authConfiguration.venueService) {
+      const venueRouteConfiguration = {
+        service: authConfiguration.venueService,
+        rateLimitStoreFactory: authConfiguration.rateLimitStoreFactory,
+      };
+      apiV1.use("/venues", createPublicVenueRouter(venueRouteConfiguration));
+      apiV1.use("/halls", createPublicHallRouter(venueRouteConfiguration));
+    }
+    if (authConfiguration.venueGovernanceService) {
+      authApi.use(
+        "/admin",
+        createAdminVenueGovernanceRouter({
+          authService: authConfiguration.service,
+          service: authConfiguration.venueGovernanceService,
+          appOrigin: authConfiguration.appOrigin,
+          cookieName: authConfiguration.cookieName,
+          secureCookies: authConfiguration.secureCookies,
+          rateLimitStoreFactory: authConfiguration.rateLimitStoreFactory,
+        }),
+      );
+    }
+    if (authConfiguration.eventBriefService) {
+      authApi.use(
+        "/event-briefs",
+        createEventBriefRouter({
+          authService: authConfiguration.service,
+          eventBriefService: authConfiguration.eventBriefService,
+          appOrigin: authConfiguration.appOrigin,
+          cookieName: authConfiguration.cookieName,
+          secureCookies: authConfiguration.secureCookies,
+          rateLimitStoreFactory: authConfiguration.rateLimitStoreFactory,
+        }),
+      );
+    }
+    if (authConfiguration.supplierService) {
+      const supplierRouteConfiguration = {
+        authService: authConfiguration.service,
+        supplierService: authConfiguration.supplierService,
+        appOrigin: authConfiguration.appOrigin,
+        cookieName: authConfiguration.cookieName,
+        secureCookies: authConfiguration.secureCookies,
+        rateLimitStoreFactory: authConfiguration.rateLimitStoreFactory,
+      };
+      apiV1.use(
+        "/suppliers",
+        createPublicSupplierRouter(supplierRouteConfiguration),
+      );
+      authApi.use(
+        "/venues",
+        createVenueClaimRouter(supplierRouteConfiguration),
+      );
+      authApi.use(
+        "/providers",
+        createSupplierPortalRouter(supplierRouteConfiguration),
       );
     }
     if (authConfiguration.providerService) {

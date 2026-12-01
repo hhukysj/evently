@@ -1,0 +1,615 @@
+{
+ "vendorCategories": {
+  "corporate": [
+   [
+    "Audio visual & production",
+    "LED, sound, staging, lighting and technical production"
+   ],
+   [
+    "Fabrication & branding",
+    "Set fabrication, signage, branding and exhibition booths"
+   ],
+   [
+    "Catering",
+    "Conference meals, gala dinners and specialty counters"
+   ],
+   [
+    "Transport & logistics",
+    "Airport transfers, fleet, coaches and event logistics"
+   ],
+   [
+    "Entertainment",
+    "Emcees, performers, DJs and team-building"
+   ],
+   [
+    "Destination management",
+    "Local experiences, tours and incentive programmes"
+   ],
+   [
+    "Photography & video",
+    "Event photography, films and live coverage"
+   ],
+   [
+    "Event staffing",
+    "Registration, ushers, hospitality and guest management"
+   ]
+  ],
+  "social": [
+   [
+    "Wedding décor & mandap",
+    "Mandap, floral design, stage, lighting and themed décor"
+   ],
+   [
+    "Wedding catering",
+    "Multi-cuisine menus, live counters and specialty catering"
+   ],
+   [
+    "Photography & films",
+    "Wedding photography, cinematography and albums"
+   ],
+   [
+    "Makeup & styling",
+    "Bridal makeup, hair, mehendi and personal styling"
+   ],
+   [
+    "Entertainment & artists",
+    "DJs, live bands, singers, celebrity artists and emcees"
+   ],
+   [
+    "Guest logistics",
+    "Airport transfers, coaches, valet and hospitality desk"
+   ],
+   [
+    "Invitations & gifting",
+    "Invites, hampers, favours and personalised gifting"
+   ],
+   [
+    "Wedding planners",
+    "End-to-end planning, coordination and production"
+   ]
+  ]
+ },
+ "socialCategoriesFull": [
+  [
+   "Wedding planners",
+   "Planning, production and on-ground coordination"
+  ],
+  [
+   "Wedding decorators",
+   "Mandaps, floral styling, entrance and stage decor"
+  ],
+  [
+   "Wedding photographers",
+   "Photography, films, albums and pre-wedding shoots"
+  ],
+  [
+   "Bridal makeup & hair",
+   "Bridal, family and occasion styling"
+  ],
+  [
+   "Mehndi artists",
+   "Bridal and family mehndi artists"
+  ],
+  [
+   "Wedding catering",
+   "Catering, live stations, desserts and bartending"
+  ],
+  [
+   "DJs & live entertainment",
+   "DJs, bands, singers and performances"
+  ],
+  [
+   "Sangeet choreographers",
+   "Family dance rehearsals and performances"
+  ],
+  [
+   "Invitations & gifting",
+   "Cards, invites, favours and trousseau gifts"
+  ],
+  [
+   "Bridal wear & styling",
+   "Lehengas, trousseau and occasion outfits"
+  ],
+  [
+   "Jewellery & accessories",
+   "Wedding jewellery, floral accessories and styling"
+  ],
+  [
+   "Wedding transport",
+   "Guest transfers, valet, hospitality and logistics"
+  ],
+  [
+   "Wedding cakes & desserts",
+   "Custom cakes, sweets and dessert tables"
+  ],
+  [
+   "Wedding rituals",
+   "Pandits, ceremonies and traditional services"
+  ]
+ ],
+ "demoVendors": [
+  {
+   "id": "VI-DEMO-001",
+   "name": "SummitCraft Event Production",
+   "category": "AV & Event Production",
+   "eventCategory": "Corporate",
+   "city": "New Delhi",
+   "serviceAreas": "Delhi NCR, Jaipur, Chandigarh",
+   "tagline": "Complete conference staging, sound, LED and lighting solutions",
+   "description": "An illustrative corporate event production partner for leadership meets, dealer conferences and recognition evenings. This is a fictional demonstration profile.",
+   "specialties": "LED Wall, Stage Fabrication, Lighting, Event Technology",
+   "demo": true,
+   "demoSeed": true,
+   "source": "VENUEIQ illustrative sample · generated images",
+   "status": "Pending",
+   "visibilityChoice": "Auto",
+   "contact": "",
+   "email": "",
+   "phone": "",
+   "website": "",
+   "experience": "Demo only",
+   "team": "",
+   "priceNote": "Illustrative estimates, not actual quotations",
+   "enquiries": [],
+   "promotions": [],
+   "reviews": [],
+   "services": [
+    {
+     "name": "LED Wall & Technical Crew",
+     "price": 95000,
+     "unit": "per day",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    },
+    {
+     "name": "Stage and Lighting",
+     "price": 175000,
+     "unit": "per event",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "Corporate leadership summit",
+     "type": "AV & Event Production",
+     "city": "New Delhi",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    },
+    {
+     "name": "Awards evening production",
+     "type": "AV & Event Production",
+     "city": "New Delhi",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    }
+   ],
+   "photos": [
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-001-1",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative sample portfolio image",
+     "status": "Approved",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "id": "VI-DEMO-101",
+   "name": "Marigold Palace Decor Atelier",
+   "category": "Wedding decorators",
+   "eventCategory": "Social",
+   "city": "Jaipur",
+   "serviceAreas": "Jaipur, Udaipur, Jodhpur",
+   "tagline": "Floral mandaps, heritage entrances and bespoke celebration décor",
+   "description": "Illustrative destination wedding décor with grand floral mandaps, ceremony backdrops, entrance styling and candlelit reception tables.",
+   "specialties": "Mandap, Sangeet, Haldi, Wedding Entrances",
+   "demo": true,
+   "demoSeed": true,
+   "source": "VENUEIQ illustrative sample · generated images",
+   "status": "Pending",
+   "visibilityChoice": "Auto",
+   "contact": "",
+   "email": "",
+   "phone": "",
+   "website": "",
+   "experience": "Demo only",
+   "team": "",
+   "priceNote": "Illustrative estimates, not actual quotations",
+   "enquiries": [],
+   "promotions": [],
+   "reviews": [],
+   "services": [
+    {
+     "name": "Ceremony Floral Mandap",
+     "price": 185000,
+     "unit": "per function",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    },
+    {
+     "name": "Reception Décor",
+     "price": 260000,
+     "unit": "per function",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "Palace floral mandap",
+     "type": "Wedding decorators",
+     "city": "Jaipur",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    },
+    {
+     "name": "Candlelit wedding reception",
+     "type": "Wedding decorators",
+     "city": "Jaipur",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    }
+   ],
+   "photos": [
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-101-1",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative sample portfolio image",
+     "status": "Approved",
+     "sample": true
+    },
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-101-2",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative second portfolio image",
+     "status": "Approved",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "id": "VI-DEMO-102",
+   "name": "EverAfter Wedding Frames",
+   "category": "Wedding photographers",
+   "eventCategory": "Social",
+   "city": "New Delhi",
+   "serviceAreas": "Delhi NCR, Jaipur, Agra",
+   "tagline": "Candid photographs and cinematic wedding stories",
+   "description": "Illustrative candid photography, pre-wedding concepts, highlight films and family portraits for multi-day celebrations.",
+   "specialties": "Candid Photography, Cinematography, Albums",
+   "demo": true,
+   "demoSeed": true,
+   "source": "VENUEIQ illustrative sample · generated images",
+   "status": "Pending",
+   "visibilityChoice": "Auto",
+   "contact": "",
+   "email": "",
+   "phone": "",
+   "website": "",
+   "experience": "Demo only",
+   "team": "",
+   "priceNote": "Illustrative estimates, not actual quotations",
+   "enquiries": [],
+   "promotions": [],
+   "reviews": [],
+   "services": [
+    {
+     "name": "Full-Day Wedding Photography",
+     "price": 85000,
+     "unit": "per day",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    },
+    {
+     "name": "Wedding Film + Album",
+     "price": 165000,
+     "unit": "per wedding",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "Candid wedding portraits",
+     "type": "Wedding photographers",
+     "city": "New Delhi",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    },
+    {
+     "name": "Grand palace exit",
+     "type": "Wedding photographers",
+     "city": "New Delhi",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    }
+   ],
+   "photos": [
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-102-1",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative sample portfolio image",
+     "status": "Approved",
+     "sample": true
+    },
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-102-2",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative second portfolio image",
+     "status": "Approved",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "id": "VI-DEMO-103",
+   "name": "Noor Bridal Artistry Studio",
+   "category": "Bridal makeup & hair",
+   "eventCategory": "Social",
+   "city": "Gurugram",
+   "serviceAreas": "Delhi NCR, Gurugram, Jaipur",
+   "tagline": "Soft-glam bridal makeup and occasion hairstyling",
+   "description": "Illustrative bridal beauty services with trial consultations, traditional wedding looks, reception styling and family makeup.",
+   "specialties": "Bridal Makeup, Hair, Engagement, Reception",
+   "demo": true,
+   "demoSeed": true,
+   "source": "VENUEIQ illustrative sample · generated images",
+   "status": "Pending",
+   "visibilityChoice": "Auto",
+   "contact": "",
+   "email": "",
+   "phone": "",
+   "website": "",
+   "experience": "Demo only",
+   "team": "",
+   "priceNote": "Illustrative estimates, not actual quotations",
+   "enquiries": [],
+   "promotions": [],
+   "reviews": [],
+   "services": [
+    {
+     "name": "Bridal Makeup & Hair",
+     "price": 28000,
+     "unit": "per look",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    },
+    {
+     "name": "Family Makeup",
+     "price": 5500,
+     "unit": "per person",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "Traditional bridal styling",
+     "type": "Bridal makeup & hair",
+     "city": "Gurugram",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    },
+    {
+     "name": "Reception evening glam",
+     "type": "Bridal makeup & hair",
+     "city": "Gurugram",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    }
+   ],
+   "photos": [
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-103-1",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative sample portfolio image",
+     "status": "Approved",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "id": "VI-DEMO-104",
+   "name": "The Royal Vows Planning Co.",
+   "category": "Wedding planners",
+   "eventCategory": "Social",
+   "city": "Udaipur",
+   "serviceAreas": "Udaipur, Jaipur, Jodhpur",
+   "tagline": "Destination wedding planning from concept to celebration",
+   "description": "Illustrative full-service wedding planning from hotel coordination and décor concepts to hospitality, ceremonies and show flow.",
+   "specialties": "Destination Weddings, Guest Logistics, Wedding Planning",
+   "demo": true,
+   "demoSeed": true,
+   "source": "VENUEIQ illustrative sample · generated images",
+   "status": "Pending",
+   "visibilityChoice": "Auto",
+   "contact": "",
+   "email": "",
+   "phone": "",
+   "website": "",
+   "experience": "Demo only",
+   "team": "",
+   "priceNote": "Illustrative estimates, not actual quotations",
+   "enquiries": [],
+   "promotions": [],
+   "reviews": [],
+   "services": [
+    {
+     "name": "Wedding Day Coordination",
+     "price": 135000,
+     "unit": "per event",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    },
+    {
+     "name": "Multi-Day Planning",
+     "price": 475000,
+     "unit": "per wedding",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "Lakeside wedding ceremony",
+     "type": "Wedding planners",
+     "city": "Udaipur",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    },
+    {
+     "name": "Palace wedding celebration",
+     "type": "Wedding planners",
+     "city": "Udaipur",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    }
+   ],
+   "photos": [
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-104-1",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative sample portfolio image",
+     "status": "Approved",
+     "sample": true
+    },
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-104-2",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative second portfolio image",
+     "status": "Approved",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "id": "VI-DEMO-105",
+   "name": "Saffron & Silver Catering",
+   "category": "Wedding catering",
+   "eventCategory": "Social",
+   "city": "Mumbai",
+   "serviceAreas": "Mumbai, Pune, Goa",
+   "tagline": "Regional Indian menus and elegant live food stations",
+   "description": "Illustrative wedding catering, themed buffets, personalised food counters and plated dining for grand celebrations.",
+   "specialties": "Wedding Buffets, Live Stations, Fine Dining",
+   "demo": true,
+   "demoSeed": true,
+   "source": "VENUEIQ illustrative sample · generated images",
+   "status": "Pending",
+   "visibilityChoice": "Auto",
+   "contact": "",
+   "email": "",
+   "phone": "",
+   "website": "",
+   "experience": "Demo only",
+   "team": "",
+   "priceNote": "Illustrative estimates, not actual quotations",
+   "enquiries": [],
+   "promotions": [],
+   "reviews": [],
+   "services": [
+    {
+     "name": "Celebration Buffet",
+     "price": 2200,
+     "unit": "per guest",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    },
+    {
+     "name": "Premium Live Counters",
+     "price": 850,
+     "unit": "per guest",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "Royal wedding dinner service",
+     "type": "Wedding catering",
+     "city": "Mumbai",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    },
+    {
+     "name": "Interactive buffet stations",
+     "type": "Wedding catering",
+     "city": "Mumbai",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    }
+   ],
+   "photos": [
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-105-1",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative sample portfolio image",
+     "status": "Approved",
+     "sample": true
+    },
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-105-2",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative second portfolio image",
+     "status": "Approved",
+     "sample": true
+    }
+   ]
+  },
+  {
+   "id": "VI-DEMO-106",
+   "name": "Raga & Rhythm Experiences",
+   "category": "DJs & live entertainment",
+   "eventCategory": "Social",
+   "city": "Goa",
+   "serviceAreas": "Goa, Mumbai, Bengaluru",
+   "tagline": "Sangeet DJs, live acts and immersive dancefloors",
+   "description": "Illustrative DJ production, dance-floor lighting and live entertainment for sangeet nights, cocktail parties and receptions.",
+   "specialties": "Sangeet, DJ, Live Entertainment, Dancefloor",
+   "demo": true,
+   "demoSeed": true,
+   "source": "VENUEIQ illustrative sample · generated images",
+   "status": "Pending",
+   "visibilityChoice": "Auto",
+   "contact": "",
+   "email": "",
+   "phone": "",
+   "website": "",
+   "experience": "Demo only",
+   "team": "",
+   "priceNote": "Illustrative estimates, not actual quotations",
+   "enquiries": [],
+   "promotions": [],
+   "reviews": [],
+   "services": [
+    {
+     "name": "DJ + Sound Package",
+     "price": 48000,
+     "unit": "per evening",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    },
+    {
+     "name": "Sangeet Show Production",
+     "price": 155000,
+     "unit": "per function",
+     "description": "Illustrative service package — replace with the real vendor pricing before launch."
+    }
+   ],
+   "portfolio": [
+    {
+     "name": "Beachside sangeet evening",
+     "type": "DJs & live entertainment",
+     "city": "Goa",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    },
+    {
+     "name": "Grand reception celebration",
+     "type": "DJs & live entertainment",
+     "city": "Goa",
+     "description": "Fictional sample project — no real client engagement is claimed.",
+     "tag": "DEMO PROJECT"
+    }
+   ],
+   "photos": [
+    {
+     "id": "VI-DEMO-IMG-VI-DEMO-106-1",
+     "data": "[base64 jpeg removed]",
+     "caption": "Illustrative sample portfolio image",
+     "status": "Approved",
+     "sample": true
+    }
+   ]
+  }
+ ]
+}

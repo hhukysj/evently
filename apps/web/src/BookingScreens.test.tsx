@@ -55,6 +55,7 @@ const requestDto: BookingRequestDto = {
   additionalNotes: "Accessible seating, please.",
   status: "requested",
   cancellation: null,
+  completion: null,
   statusHistory: [
     {
       id: "45dbab1c-39a5-4ac6-b192-f70ce39b73d1",
@@ -192,6 +193,59 @@ describe("customer booking request form", () => {
 });
 
 describe("booking request lists", () => {
+  it("lets a customer complete an accepted booking and submit one review", async () => {
+    let current: BookingRequestDto = { ...requestDto, status: "accepted" };
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const path = String(input);
+      if (path.startsWith("/api/v1/booking-requests/me?")) {
+        return Promise.resolve(listResponse(current));
+      }
+      if (path === "/api/v1/auth/csrf") {
+        return Promise.resolve(
+          jsonResponse({ data: { csrfToken: "csrf-test" } }),
+        );
+      }
+      if (path.endsWith("/complete") && init?.method === "POST") {
+        current = {
+          ...current,
+          status: "completed",
+          completion: {
+            completedAt: "2026-01-03T00:00:00.000Z",
+            completedByRole: "customer",
+          },
+        };
+        return Promise.resolve(
+          jsonResponse({ data: { bookingRequest: current } }),
+        );
+      }
+      if (path.endsWith("/review") && init?.method === "POST") {
+        return Promise.resolve(
+          jsonResponse({ data: { review: { id: "review-id" } }, status: 201 }),
+        );
+      }
+      return Promise.reject(new Error(`Unexpected request: ${path}`));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    render(
+      <CustomerBookingRequestsScreen user={customer} userLoading={false} />,
+    );
+
+    expect(await screen.findByText("Accepted by professional")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Mark completed" }));
+    expect(await screen.findByText("Booking marked completed.")).toBeTruthy();
+    expect(
+      await screen.findByRole("heading", { name: "Leave a review" }),
+    ).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Rating"), {
+      target: { value: "4" },
+    });
+    fireEvent.change(screen.getByLabelText("Comment (optional)"), {
+      target: { value: "Clear communication and a helpful result." },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Submit review" }));
+    expect(await screen.findByText("Review submitted.")).toBeTruthy();
+  });
+
   it("lets the professional accept an incoming request and reloads its status", async () => {
     let current = requestDto;
     const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {

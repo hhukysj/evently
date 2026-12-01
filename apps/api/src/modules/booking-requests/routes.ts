@@ -1,4 +1,5 @@
 import {
+  bookingCompletionInputSchema,
   bookingCancellationInputSchema,
   bookingMessageInputSchema,
   bookingMessagesListQuerySchema,
@@ -493,6 +494,57 @@ export function createBookingLifecycleRouter(
   const router = Router();
   commonMiddleware(router, configuration);
   const csrf = createCsrfMiddleware(configuration.appOrigin);
+
+  router.post(
+    "/:requestId/complete",
+    routeRateLimit(configuration, "booking-complete", 30),
+    csrf,
+    async (request, response, next) => {
+      const requestId = parseRequestId(request, response);
+      if (!requestId) return;
+      if (!bookingCompletionInputSchema.safeParse(request.body).success) {
+        sendError(response, 400, "INVALID_REQUEST", "Expected an empty body");
+        return;
+      }
+      try {
+        const result = await configuration.bookingService.completeRequest(
+          (response.locals.authUser as AuthUser).id,
+          requestId,
+        );
+        if (result.type === "success") {
+          response.json({ data: { bookingRequest: result.bookingRequest } });
+          return;
+        }
+        if (result.type === "missing") {
+          sendError(
+            response,
+            404,
+            "BOOKING_REQUEST_NOT_FOUND",
+            "Booking request was not found",
+          );
+          return;
+        }
+        if (result.type === "actor_ineligible") {
+          sendError(
+            response,
+            403,
+            "BOOKING_ACTOR_NOT_ELIGIBLE",
+            "An active booking participant account is required",
+          );
+          return;
+        }
+        sendError(
+          response,
+          409,
+          "BOOKING_LIFECYCLE_CONFLICT",
+          "Only an accepted booking can be completed",
+        );
+      } catch (error) {
+        if (handleConstraintError(error, response)) return;
+        next(error);
+      }
+    },
+  );
 
   router.post(
     "/:requestId/cancel",

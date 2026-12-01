@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { reviewDtoSchema, reviewSummaryDtoSchema } from "./trust.js";
 
 export const serviceCategories = [
   { slug: "planning_coordination", name: "Planning and coordination" },
@@ -33,11 +34,13 @@ export const serviceListingPublicationStatuses = [
   "published",
 ] as const;
 export const serviceListingModerationStatuses = ["visible", "hidden"] as const;
+export const serviceListingVisibilities = ["standard", "reduced"] as const;
 
 const categorySchema = z.enum(serviceCategorySlugs);
 const pricingMethodSchema = z.enum(serviceListingPricingMethods);
 const publicationStatusSchema = z.enum(serviceListingPublicationStatuses);
 const moderationStatusSchema = z.enum(serviceListingModerationStatuses);
+const visibilitySchema = z.enum(serviceListingVisibilities);
 const priceAmountPaiseSchema = z.number().int().min(0).max(2_147_483_647);
 const requiredText = (maximum: number, minimum = 2) =>
   z.string().trim().min(minimum).max(maximum);
@@ -68,6 +71,7 @@ export const serviceListingInputSchema = z
     city: requiredText(120),
     region: optionalRegion,
     ...priceFields,
+    visibility: visibilitySchema.optional(),
   })
   .refine(priceMatchesMethod, {
     message:
@@ -84,6 +88,7 @@ export const serviceListingPatchSchema = z
     region: optionalRegion,
     pricingMethod: pricingMethodSchema.optional(),
     priceAmountPaise: priceAmountPaiseSchema.nullable().optional(),
+    visibility: visibilitySchema.optional(),
   })
   .refine((value) => Object.keys(value).length > 0, {
     message: "At least one supported listing field is required.",
@@ -172,6 +177,8 @@ export type ServiceListingPublicationStatus =
   (typeof serviceListingPublicationStatuses)[number];
 export type ServiceListingModerationStatus =
   (typeof serviceListingModerationStatuses)[number];
+export type ServiceListingVisibility =
+  (typeof serviceListingVisibilities)[number];
 export type ServiceListingInput = z.infer<typeof serviceListingInputSchema>;
 export type ServiceListingPatch = z.infer<typeof serviceListingPatchSchema>;
 export type ServiceListingState = z.infer<typeof serviceListingStateSchema>;
@@ -195,5 +202,57 @@ export interface PublicServiceListingDto {
   pricingMethod: ServiceListingPricingMethod;
   priceAmountPaise: number | null;
   currency: "INR";
-  provider: { displayName: string; slug: string; headline: string | null };
+  isSample: boolean;
+  visibility: "standard" | "reduced";
+  provider: {
+    displayName: string;
+    slug: string;
+    headline: string | null;
+    reviewSummary: { averageRating: number | null; reviewCount: number };
+  };
+  reviewSummary: { averageRating: number | null; reviewCount: number };
 }
+
+export interface PublicReviewDto {
+  id: string;
+  rating: number;
+  comment: string | null;
+  createdAt: string;
+}
+
+export interface PublicServiceListingDetailDto extends PublicServiceListingDto {
+  reviews: PublicReviewDto[];
+}
+
+const publicServiceListingShape = {
+  id: z.uuid(),
+  title: z.string().min(2).max(120),
+  description: z.string().min(20).max(1200),
+  category: z.strictObject({
+    slug: categorySchema,
+    name: z.string().min(2).max(100),
+  }),
+  city: z.string().min(2).max(120),
+  region: z.string().min(2).max(120).nullable(),
+  pricingMethod: pricingMethodSchema,
+  priceAmountPaise: priceAmountPaiseSchema.nullable(),
+  currency: z.literal("INR"),
+  isSample: z.boolean(),
+  visibility: visibilitySchema,
+  provider: z.strictObject({
+    displayName: z.string().min(2).max(120),
+    slug: z.string().min(1).max(120),
+    headline: z.string().min(1).max(180).nullable(),
+    reviewSummary: reviewSummaryDtoSchema,
+  }),
+  reviewSummary: reviewSummaryDtoSchema,
+};
+
+export const publicServiceListingDtoSchema = z.strictObject(
+  publicServiceListingShape,
+);
+
+export const publicServiceListingDetailDtoSchema = z.strictObject({
+  ...publicServiceListingShape,
+  reviews: z.array(reviewDtoSchema).max(10),
+});

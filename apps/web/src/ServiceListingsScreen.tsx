@@ -24,6 +24,7 @@ type OwnerServiceListing = {
   priceAmountPaise: number | null;
   currency: string;
   publicationStatus: "draft" | "published";
+  visibility: "standard" | "reduced";
   moderationStatus: "visible" | "hidden";
   moderationReason: string | null;
   version: number;

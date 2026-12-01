@@ -313,13 +313,19 @@ test("landing, registration validation, local email verification, login, and gue
   await expect(
     page.getByRole("button", { name: "Verify email" }),
   ).toBeVisible();
-  await page.evaluate(() =>
-    window.history.replaceState({}, "", "/verify-email"),
+  const verificationResponsePromise = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/v1/auth/verify-email") &&
+      response.request().method() === "POST",
   );
   await page.getByRole("button", { name: "Verify email" }).click();
+  expect((await verificationResponsePromise).status()).toBe(200);
   await expect(
     page.getByText(/If the verification link was valid, it is complete/),
   ).toBeVisible();
+  await page.evaluate(() =>
+    window.history.replaceState({}, "", "/verify-email"),
+  );
 
   await page.goto("/login");
   await page

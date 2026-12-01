@@ -72,6 +72,676 @@ body {
   font-size: 0.9rem;
 }
 
+.site-footer {
+  margin-top: clamp(3rem, 8vw, 6rem);
+  padding-top: 1.25rem;
+  border-top: 1px solid #d9d4c8;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+}
+
+.site-footer a,
+.report-control summary {
+  color: #713d33;
+  font-weight: 650;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.venue-screen {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  color: #263c4b;
+}
+
+.venue-screen h2,
+.venue-screen h3,
+.venue-screen h4,
+.venue-hub-card h3 {
+  margin: 0;
+  color: #172a3a;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+}
+
+.venue-screen h2 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+}
+
+.venue-screen p {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.event-brief-list,
+.event-brief-editor {
+  display: grid;
+  gap: 1rem;
+}
+
+.event-brief-card {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  border: 1px solid #ded8cb;
+  border-radius: 0.75rem;
+  background: #fffefa;
+}
+
+.event-brief-screen .planning-form input[type="checkbox"] {
+  width: auto;
+  min-height: auto;
+}
+
+.event-brief-screen .event-brief-actions .text-link {
+  padding: 0.4rem 0;
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.event-brief-heading,
+.event-brief-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.event-brief-status {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: #e5eee8;
+  color: #234f45;
+  text-transform: capitalize;
+}
+
+.event-brief-status-withdrawn {
+  background: #eee9e2;
+  color: #5a4b41;
+}
+
+.event-brief-venue-picker {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid #d9d4c8;
+  border-radius: 0.6rem;
+}
+
+.event-brief-venue-picker label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.event-brief-venue-picker input {
+  flex: 0 0 auto;
+  margin-top: 0.25rem;
+}
+
+.event-brief-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem 1rem;
+  margin: 0;
+}
+
+.event-brief-facts div {
+  min-width: 0;
+}
+
+.event-brief-facts dt {
+  color: #596770;
+  font-size: 0.9rem;
+}
+
+.event-brief-facts dd {
+  margin: 0.2rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.event-brief-venue-list {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.event-brief-venue-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem 0.75rem;
+}
+
+.event-brief-editor {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #ded8cb;
+  border-radius: 0.75rem;
+  background: #fffefa;
+}
+
+.venue-hub-grid,
+.venue-card-list,
+.venue-hall-list,
+.venue-compare-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.venue-hub-grid,
+.venue-compare-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.venue-hub-card,
+.venue-card,
+.venue-hall-card,
+.venue-compare-card,
+.venue-future-tools {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  border: 1px solid #ded8cb;
+  border-radius: 0.75rem;
+  background: #fffefa;
+}
+
+.venue-hub-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.venue-hub-card:hover,
+.venue-hub-card:focus-visible {
+  border-color: #1c7467;
+  box-shadow: 0 0 0 2px #1c746733;
+}
+
+.venue-hub-card h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.45rem;
+}
+
+.venue-future-tools ul {
+  padding-left: 1.25rem;
+}
+
+.venue-search-form {
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  border: 1px solid #ded8cb;
+  border-radius: 0.75rem;
+  background: #fffefa;
+}
+
+.venue-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.85rem;
+}
+
+.venue-filter-grid label {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  color: #263c4b;
+  font-weight: 600;
+}
+
+.venue-filter-grid input,
+.venue-filter-grid select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #aeb7b8;
+  border-radius: 0.4rem;
+  background: white;
+  color: #172a3a;
+  font: inherit;
+}
+
+.venue-filter-grid input:focus-visible,
+.venue-filter-grid select:focus-visible,
+.venue-screen button:focus-visible,
+.venue-screen a:focus-visible,
+.venue-screen input:focus-visible {
+  outline: 3px solid #1c7467;
+  outline-offset: 2px;
+}
+
+.venue-category-filters,
+.venue-inline-filters,
+.venue-actions,
+.venue-stats,
+.venue-pagination,
+.venue-hall-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1rem;
+}
+
+.venue-capacity-slider {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 36rem;
+  font-weight: 650;
+}
+
+.venue-capacity-slider input {
+  width: 100%;
+  accent-color: #1c7467;
+}
+
+.venue-category-filters {
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px solid #ded8cb;
+  border-radius: 0.55rem;
+}
+
+.venue-category-filters label,
+.venue-inline-filters label,
+.venue-compare-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.venue-actions {
+  align-items: center;
+}
+
+.venue-stats span {
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  background: #e9efeb;
+  font-weight: 650;
+}
+
+.venue-result-count {
+  font-weight: 700;
+}
+
+.venue-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1rem;
+}
+
+.venue-card > img,
+.venue-photo-placeholder {
+  width: 100%;
+  min-height: 12rem;
+  max-height: 20rem;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.venue-photo-placeholder {
+  display: grid;
+  place-items: center;
+  background: #ece8dc;
+  color: #59666b;
+  text-align: center;
+}
+
+.venue-card-content {
+  display: grid;
+  align-content: start;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.venue-card h2 {
+  font-size: 1.55rem;
+}
+
+.venue-card a,
+.venue-hall-card a {
+  color: #713d33;
+  text-underline-offset: 0.2em;
+}
+
+.venue-sample-label {
+  width: fit-content;
+  padding: 0.35rem 0.55rem;
+  border-radius: 0.35rem;
+  background: #fff1da;
+  color: #654215;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.venue-disclaimer {
+  color: #52616a;
+  font-size: 0.92rem;
+}
+
+.venue-detail-photo {
+  width: 100%;
+  max-height: 28rem;
+  object-fit: cover;
+  border-radius: 0.75rem;
+}
+
+.venue-facts,
+.venue-compare-card dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.venue-facts > div,
+.venue-compare-card dl > div {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #f4f1e9;
+}
+
+.venue-facts dt,
+.venue-compare-card dt,
+.venue-capacity-grid dt {
+  color: #52616a;
+  font-size: 0.9rem;
+}
+
+.venue-facts dd,
+.venue-compare-card dd,
+.venue-capacity-grid dd {
+  margin: 0.2rem 0 0;
+  color: #172a3a;
+  font-weight: 650;
+}
+
+.venue-hall-heading {
+  justify-content: space-between;
+}
+
+.venue-hall-card h4 {
+  margin-bottom: 0.5rem;
+  font-size: 1.3rem;
+}
+
+.venue-capacity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.venue-capacity-grid > div {
+  padding: 0.5rem;
+  border: 1px solid #e5e0d4;
+  border-radius: 0.4rem;
+}
+
+.venue-pagination {
+  justify-content: flex-start;
+}
+
+.venue-screen .form-error {
+  display: grid;
+  justify-items: start;
+  gap: 0.65rem;
+}
+
+.planning-tool-screen,
+.planning-estimate-card {
+  display: grid;
+  gap: 1rem;
+}
+
+.planning-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.9rem;
+  padding: clamp(1rem, 3vw, 1.4rem);
+  border: 1px solid #ded8cb;
+  border-radius: 0.75rem;
+  background: #fffefa;
+}
+
+.planning-form label,
+.share-plan-modal label {
+  display: grid;
+  gap: 0.35rem;
+  color: #263c4b;
+  font-weight: 600;
+}
+
+.planning-form input,
+.planning-form select,
+.share-plan-modal input,
+.share-plan-modal textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.7rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #aeb7b8;
+  border-radius: 0.4rem;
+  background: white;
+  color: #172a3a;
+  font: inherit;
+}
+
+.planning-actions,
+.share-modal-actions,
+.share-modal-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.planning-actions {
+  grid-column: 1 / -1;
+}
+
+.planning-estimate-card {
+  padding: clamp(1rem, 3vw, 1.4rem);
+  border: 1px solid #ded8cb;
+  border-radius: 0.75rem;
+  background: #fffefa;
+}
+
+.planning-estimate-card dl {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.planning-estimate-card dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid #e5e0d4;
+}
+
+.planning-estimate-card dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: right;
+}
+
+.planning-total {
+  color: #172a3a;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.share-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow-y: auto;
+  padding: 1rem;
+  background: rgb(23 42 58 / 62%);
+}
+
+.share-plan-modal {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 38rem);
+  max-height: min(90vh, 48rem);
+  overflow-y: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  border: 1px solid #ded8cb;
+  border-radius: 0.85rem;
+  background: #fffefa;
+  box-shadow: 0 1rem 3rem rgb(23 42 58 / 20%);
+}
+
+.share-modal-heading {
+  justify-content: space-between;
+}
+
+.share-modal-heading h2 {
+  margin: 0;
+  color: #172a3a;
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+}
+
+.share-plan-modal textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.share-plan-modal :focus-visible {
+  outline: 3px solid #1c7467;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .venue-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .venue-card > img,
+  .venue-photo-placeholder {
+    min-height: 9rem;
+  }
+
+  .venue-hall-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.trust-document,
+.trust-admin {
+  width: min(100%, 54rem);
+  padding: clamp(1rem, 4vw, 2.5rem);
+  border: 1px solid #e4dfd3;
+  border-radius: 1rem;
+  background: #fffefa;
+  box-shadow: 0 1rem 3rem rgb(23 42 58 / 5%);
+}
+
+.trust-document h2,
+.trust-admin h2 {
+  margin-top: 0;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.trust-document dl {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 2rem;
+}
+
+.trust-document dt {
+  margin-bottom: 0.35rem;
+  font-weight: 750;
+}
+
+.trust-document dd {
+  margin: 0;
+  color: #425260;
+  line-height: 1.65;
+}
+
+.trust-form,
+.booking-review-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.trust-form textarea,
+.booking-review-form textarea,
+.booking-review-form select,
+.trust-queue-card input {
+  width: 100%;
+  border: 1px solid #aeb8ba;
+  border-radius: 0.5rem;
+  padding: 0.7rem 0.8rem;
+  color: #172a3a;
+  font: inherit;
+}
+
+.trust-admin > section {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 2rem;
+}
+
+.trust-queue-card {
+  display: grid;
+  gap: 0.65rem;
+  padding: 1rem;
+  border: 1px solid #e4dfd3;
+  border-radius: 0.75rem;
+  background: #f7f4ed;
+  overflow-wrap: anywhere;
+}
+
+.trust-queue-card p {
+  margin: 0;
+}
+
+.public-reviews {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e4dfd3;
+}
+
+.public-reviews ul {
+  display: grid;
+  gap: 1rem;
+  padding-left: 1.25rem;
+}
+
+.public-reviews li {
+  padding: 0.75rem;
+  border-radius: 0.6rem;
+  background: #f7f4ed;
+}
+
+.public-reviews p {
+  margin: 0.35rem 0;
+}
+
+.report-control {
+  margin-top: 1rem;
+}
+
 .auth-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(18rem, 0.9fr);
@@ -1279,6 +1949,137 @@ a:focus-visible {
   }
 
   .booking-request-heading {
+    flex-direction: column;
+  }
+}
+
+.supplier-screen {
+  display: grid;
+  gap: 1.5rem;
+  width: min(100%, 70rem);
+  margin-inline: auto;
+}
+
+.supplier-screen > section,
+.supplier-brief-card,
+.supplier-editor-row {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line, #d8d0c1);
+  border-radius: 1rem;
+  background: var(--surface, #fffdf8);
+}
+
+.supplier-screen form,
+.supplier-editor-row {
+  display: grid;
+  gap: 1rem;
+}
+
+.supplier-screen label {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.supplier-screen input,
+.supplier-screen select,
+.supplier-screen textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--line, #b9b0a1);
+  border-radius: 0.45rem;
+  color: var(--ink, #18253d);
+  background: white;
+}
+
+.supplier-screen textarea {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+
+.supplier-screen fieldset {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--line, #d8d0c1);
+  border-radius: 0.75rem;
+}
+
+.supplier-brief-card dl {
+  display: grid;
+  grid-template-columns: minmax(8rem, auto) 1fr;
+  gap: 0.4rem 1rem;
+}
+
+.supplier-brief-card dt {
+  font-weight: 650;
+}
+.supplier-brief-card dd {
+  margin: 0;
+}
+
+.supplier-visibility-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.supplier-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.supplier-preview-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 1rem;
+  background: rgb(13 25 45 / 72%);
+}
+
+.supplier-preview-dialog {
+  width: min(100%, 52rem);
+  max-height: min(90vh, 60rem);
+  overflow: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+  border-radius: 1rem;
+  background: var(--surface, #fffdf8);
+}
+
+.supplier-preview-dialog img,
+.supplier-screen figure img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+}
+
+.supplier-gallery-placeholder {
+  display: grid;
+  min-height: 10rem;
+  place-items: center;
+  border: 1px dashed var(--color-border, #b9b0a4);
+  border-radius: 0.5rem;
+  background: var(--color-surface-muted, #f3efe8);
+  color: var(--color-text-muted, #5c6570);
+}
+
+@media (max-width: 40rem) {
+  .supplier-brief-card dl {
+    grid-template-columns: 1fr;
+  }
+  .supplier-brief-card dd {
+    margin-bottom: 0.5rem;
+  }
+  .supplier-visibility-row {
+    align-items: flex-start;
     flex-direction: column;
   }
 }

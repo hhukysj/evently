@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   bookingCancellationInputSchema,
+  bookingCompletionInputSchema,
   bookingMessageInputSchema,
   bookingMessagesListQuerySchema,
   bookingRequestCreationInputSchema,
   bookingRequestDtoSchema,
+  notificationDtoSchema,
 } from "./booking-requests.js";
 
 const validInput = {
@@ -131,11 +133,28 @@ describe("booking request contracts", () => {
       additionalNotes: null,
       status: "requested",
       cancellation: null,
+      completion: null,
       statusHistory: [],
       createdAt: "2026-11-13T00:00:00.000Z",
       updatedAt: "2026-11-13T00:00:00.000Z",
     };
     expect(bookingRequestDtoSchema.safeParse(dto).success).toBe(true);
+    expect(
+      bookingRequestDtoSchema.safeParse({
+        ...dto,
+        status: "completed",
+        completion: {
+          completedAt: "2026-11-13T01:00:00.000Z",
+          completedByRole: "customer",
+        },
+      }).success,
+    ).toBe(true);
+    expect(
+      bookingRequestDtoSchema.safeParse({
+        ...dto,
+        status: "completed",
+      }).success,
+    ).toBe(false);
     expect(
       bookingRequestDtoSchema.safeParse({ ...dto, status: "cancelled" })
         .success,
@@ -155,7 +174,70 @@ describe("booking request contracts", () => {
     ).toBe(false);
   });
 
+  it("validates notification ownership for booking and event-brief notices", () => {
+    const base = {
+      id: "00000000-0000-4000-8000-000000000020",
+      type: "event_brief_submitted",
+      createdAt: "2026-11-13T00:00:00.000Z",
+      readAt: null,
+      messageId: null,
+      eventBriefVenueId: null,
+      venueClaimId: null,
+    };
+    expect(
+      notificationDtoSchema.safeParse({
+        ...base,
+        bookingRequestId: null,
+        eventBriefId: "00000000-0000-4000-8000-000000000021",
+      }).success,
+    ).toBe(true);
+    expect(
+      notificationDtoSchema.safeParse({
+        ...base,
+        type: "event_brief_quote_received",
+        bookingRequestId: null,
+        eventBriefId: "00000000-0000-4000-8000-000000000021",
+        eventBriefVenueId: "00000000-0000-4000-8000-000000000023",
+      }).success,
+    ).toBe(true);
+    expect(
+      notificationDtoSchema.safeParse({
+        ...base,
+        type: "venue_claim_reviewed",
+        bookingRequestId: null,
+        eventBriefId: null,
+        venueClaimId: "00000000-0000-4000-8000-000000000024",
+      }).success,
+    ).toBe(true);
+    expect(
+      notificationDtoSchema.safeParse({
+        ...base,
+        type: "booking_request_received",
+        bookingRequestId: "00000000-0000-4000-8000-000000000022",
+        eventBriefId: null,
+      }).success,
+    ).toBe(true);
+    expect(
+      notificationDtoSchema.safeParse({
+        ...base,
+        bookingRequestId: null,
+        eventBriefId: null,
+      }).success,
+    ).toBe(false);
+    expect(
+      notificationDtoSchema.safeParse({
+        ...base,
+        bookingRequestId: "00000000-0000-4000-8000-000000000022",
+        eventBriefId: "00000000-0000-4000-8000-000000000021",
+      }).success,
+    ).toBe(false);
+  });
+
   it("validates cancellation reasons and bounded message pagination", () => {
+    expect(bookingCompletionInputSchema.safeParse({}).success).toBe(true);
+    expect(
+      bookingCompletionInputSchema.safeParse({ status: "completed" }).success,
+    ).toBe(false);
     expect(bookingCancellationInputSchema.safeParse({}).success).toBe(true);
     expect(
       bookingCancellationInputSchema.safeParse({ reason: "Changed plans" })

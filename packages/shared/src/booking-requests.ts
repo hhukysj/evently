@@ -9,6 +9,7 @@ export const bookingRequestStatuses = [
   "accepted",
   "declined",
   "cancelled",
+  "completed",
 ] as const;
 
 export const notificationTypes = [
@@ -17,6 +18,11 @@ export const notificationTypes = [
   "booking_request_declined",
   "booking_request_cancelled",
   "booking_message_received",
+  "booking_request_completed",
+  "event_brief_submitted",
+  "event_brief_status_changed",
+  "event_brief_quote_received",
+  "venue_claim_reviewed",
 ] as const;
 
 export const bookingRequestStatusSchema = z.enum(bookingRequestStatuses);
@@ -111,6 +117,8 @@ export const bookingCancellationInputSchema = z.strictObject({
   reason: z.string().trim().min(1).max(500).optional(),
 });
 
+export const bookingCompletionInputSchema = z.strictObject({});
+
 export const bookingMessagesListQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(1000).default(1),
   pageSize: z.coerce.number().int().min(1).max(50).default(25),
@@ -195,6 +203,12 @@ export const bookingRequestDtoSchema = z
         reason: z.string().min(1).max(500).nullable(),
       })
       .nullable(),
+    completion: z
+      .strictObject({
+        completedAt: z.iso.datetime(),
+        completedByRole: z.enum(["customer", "professional"]),
+      })
+      .nullable(),
     statusHistory: z.array(bookingRequestStatusHistoryDtoSchema),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
@@ -204,6 +218,13 @@ export const bookingRequestDtoSchema = z
     {
       message: "Cancellation details must match the booking status.",
       path: ["cancellation"],
+    },
+  )
+  .refine(
+    (value) => (value.status === "completed") === (value.completion !== null),
+    {
+      message: "Completion details must match the booking status.",
+      path: ["completion"],
     },
   )
   .refine(
@@ -228,14 +249,72 @@ export const bookingRequestDtoSchema = z
     },
   );
 
-export const notificationDtoSchema = z.strictObject({
-  id: z.uuid(),
-  type: notificationTypeSchema,
-  bookingRequestId: z.uuid(),
-  createdAt: z.iso.datetime(),
-  readAt: z.iso.datetime().nullable(),
-  messageId: z.uuid().nullable(),
-});
+export const notificationDtoSchema = z
+  .strictObject({
+    id: z.uuid(),
+    type: notificationTypeSchema,
+    bookingRequestId: z.uuid().nullable(),
+    eventBriefId: z.uuid().nullable(),
+    eventBriefVenueId: z.uuid().nullable(),
+    venueClaimId: z.uuid().nullable(),
+    createdAt: z.iso.datetime(),
+    readAt: z.iso.datetime().nullable(),
+    messageId: z.uuid().nullable(),
+  })
+  .superRefine((notification, context) => {
+    const parentCount = [
+      notification.bookingRequestId,
+      notification.eventBriefId,
+      notification.venueClaimId,
+    ].filter((id) => id !== null).length;
+    if (parentCount !== 1) {
+      context.addIssue({
+        code: "custom",
+        message: "A notification must reference exactly one parent record.",
+      });
+    }
+    if (
+      notification.bookingRequestId !== null &&
+      (notification.eventBriefVenueId !== null ||
+        notification.venueClaimId !== null)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["eventBriefVenueId"],
+        message: "Booking notifications cannot reference a venue response.",
+      });
+    }
+    if (
+      notification.eventBriefId === null &&
+      notification.eventBriefVenueId !== null
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["eventBriefVenueId"],
+        message: "A venue response must identify its event brief.",
+      });
+    }
+    if (
+      notification.type === "event_brief_quote_received" &&
+      notification.eventBriefVenueId === null
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["eventBriefVenueId"],
+        message: "A quote notification must identify its venue response.",
+      });
+    }
+    if (
+      (notification.type === "venue_claim_reviewed") !==
+      (notification.venueClaimId !== null)
+    ) {
+      context.addIssue({
+        code: "custom",
+        path: ["venueClaimId"],
+        message: "Venue claim notifications must identify their claim.",
+      });
+    }
+  });
 
 export const notificationListQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(1000).default(1),
@@ -255,6 +334,9 @@ export type BookingRequestCreationInput = z.infer<
 >;
 export type BookingCancellationInput = z.infer<
   typeof bookingCancellationInputSchema
+>;
+export type BookingCompletionInput = z.infer<
+  typeof bookingCompletionInputSchema
 >;
 export type BookingMessagesListQuery = z.infer<
   typeof bookingMessagesListQuerySchema

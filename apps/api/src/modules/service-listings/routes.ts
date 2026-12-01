@@ -104,6 +104,7 @@ function providerListingData(
     priceAmountPaise: listing.priceAmountPaise,
     currency: listing.currency,
     publicationStatus: listing.publicationStatus,
+    visibility: listing.visibility,
     moderationStatus: listing.moderationStatus,
     moderationReason: listing.moderationReason,
     version: listing.version,

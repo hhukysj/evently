@@ -1,4 +1,8 @@
 import { z } from "zod";
+import {
+  supplierGallerySchema,
+  supplierPromotionsSchema,
+} from "@evently/shared";
 
 export const providerTypes = [
   "event_organizer",
@@ -50,6 +54,8 @@ export const professionalProfilePatchSchema = z
     city: requiredText(120).optional(),
     region: optionalText(120),
     country: requiredText(80).optional(),
+    supplierGallery: supplierGallerySchema.optional(),
+    supplierPromotions: supplierPromotionsSchema.optional(),
   })
   .refine((value) => Object.keys(value).length > 0);
 

@@ -1,0 +1,8 @@
+# Preserve the supplied source datasets as byte-for-byte import inputs.
+apps/api/seed-data/venueiq/cvent_venue_data.json
+apps/api/seed-data/venueiq/hotels_with_halls.json
+apps/api/seed-data/venueiq/vendor_demo_seed.json
+
+# These are supplied reference documents; formatting them would create unrelated churn.
+docs/CODEX_VENUEIQ_INTEGRATION_PLAN.md
+docs/EVENTLY_PROJECT_CONTEXT.md

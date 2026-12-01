@@ -1,5 +1,9 @@
-import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
-import type { NodePgDatabase } from "drizzle-orm/node-postgres";
+import { and, count, desc, eq, exists, inArray, sql } from "drizzle-orm";
+import type {
+  NodePgDatabase,
+  NodePgTransaction,
+} from "drizzle-orm/node-postgres";
+import type { ExtractTablesWithRelations } from "drizzle-orm";
 import * as schema from "../../db/schema.js";
 import {
   adminAuditLogs,
@@ -8,6 +12,7 @@ import {
   providerApplicationTypes,
   providerApplications,
   sessions,
+  serviceListings,
   users,
 } from "../../db/schema.js";
 import type {
@@ -46,7 +51,22 @@ export interface ProfessionalProfile {
   city: string;
   region: string | null;
   country: string;
-  status: "draft";
+  supplierGallery: Array<{
+    imageUrl: string;
+    caption: string;
+    altText: string;
+    sortOrder: number;
+  }>;
+  supplierPromotions: Array<{
+    title: string;
+    segment: "corporate" | "social" | "both";
+    startsOn: string | null;
+    endsOn: string | null;
+    summary: string;
+    startingInr: number | null;
+    label: string;
+  }>;
+  status: "draft" | "published";
   providerTypes: ProviderType[];
   createdAt: Date;
   updatedAt: Date;
@@ -83,6 +103,10 @@ export interface ProviderRepository {
   updateProfessionalProfile(
     userId: string,
     input: ProfessionalProfilePatch,
+    now: Date,
+  ): Promise<ProfessionalProfile | undefined>;
+  publishProfessionalProfile(
+    userId: string,
     now: Date,
   ): Promise<ProfessionalProfile | undefined>;
 }
@@ -133,7 +157,12 @@ async function applicationTypes(
 }
 
 async function profileTypes(
-  database: NodePgDatabase<typeof schema>,
+  database:
+    | NodePgDatabase<typeof schema>
+    | NodePgTransaction<
+        typeof schema,
+        ExtractTablesWithRelations<typeof schema>
+      >,
   profileId: string,
 ): Promise<ProviderType[]> {
   const rows = await database
@@ -477,6 +506,63 @@ export class PostgresProviderRepository implements ProviderRepository {
     );
   }
 
+  async publishProfessionalProfile(
+    userId: string,
+    now: Date,
+  ): Promise<ProfessionalProfile | undefined> {
+    return this.database.transaction(async (transaction) => {
+      const [profile] = await transaction
+        .select()
+        .from(professionalProfiles)
+        .innerJoin(users, eq(users.id, professionalProfiles.userId))
+        .where(
+          and(
+            eq(professionalProfiles.userId, userId),
+            eq(users.role, "professional"),
+            eq(users.status, "active"),
+            exists(
+              transaction
+                .select({ one: providerApplications.id })
+                .from(providerApplications)
+                .where(
+                  and(
+                    eq(providerApplications.userId, users.id),
+                    eq(providerApplications.status, "approved"),
+                  ),
+                ),
+            ),
+          ),
+        )
+        .for("update");
+      if (!profile) return undefined;
+      const [publishedListing] = await transaction
+        .select({ id: serviceListings.id })
+        .from(serviceListings)
+        .where(
+          and(
+            eq(
+              serviceListings.professionalProfileId,
+              profile.professional_profiles.id,
+            ),
+            eq(serviceListings.publicationStatus, "published"),
+            eq(serviceListings.moderationStatus, "visible"),
+          ),
+        )
+        .limit(1);
+      if (!publishedListing) return undefined;
+      const [updated] = await transaction
+        .update(professionalProfiles)
+        .set({ status: "published", updatedAt: now })
+        .where(eq(professionalProfiles.id, profile.professional_profiles.id))
+        .returning();
+      if (!updated) return undefined;
+      return this.toProfessionalProfile(
+        updated,
+        await profileTypes(transaction, updated.id),
+      );
+    });
+  }
+
   private toAdminApplication(
     application: typeof providerApplications.$inferSelect,
     applicant: { id: string; email: string },
@@ -512,6 +598,8 @@ export class PostgresProviderRepository implements ProviderRepository {
       city: profile.city,
       region: profile.region,
       country: profile.country,
+      supplierGallery: profile.supplierGallery,
+      supplierPromotions: profile.supplierPromotions,
       status: profile.status,
       providerTypes: types,
       createdAt: profile.createdAt,

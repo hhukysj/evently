@@ -124,6 +124,18 @@ guaranteed unless a payment workflow exists.
 
 ### Reviews and trust
 
+-   M6 permits one review from the customer on a completed booking. Reviews
+    identify a verified booking, use an integer rating from 1 to 5, and are
+    published only while their moderation status is published. Public service
+    summaries use real published-review aggregates; services without reviews
+    show “No reviews yet.” Admin hide/restore actions are audited.
+-   M7 includes public Terms of Service, Privacy Policy, Community Guidelines,
+    and Contact/Support pages, plus user report submission and an admin report
+    queue. Legal text must receive appropriate review before public launch.
+-   Production verification and password-reset email use the configured
+    transactional provider. If delivery is unavailable, the API fails safely
+    instead of reporting that an email was sent.
+
 -   One review per eligible completed booking, enforced in the database.
 -   Store rating and text with validation and moderation/reporting
     support.

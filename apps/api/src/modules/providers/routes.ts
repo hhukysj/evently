@@ -356,6 +356,29 @@ export function createProfessionalRouter(
       next(error);
     }
   });
+  router.post("/me/profile/publish", csrf, async (request, response, next) => {
+    if (!emptyActionSchema.safeParse(request.body).success) {
+      sendError(response, 400, "INVALID_REQUEST", "Expected an empty body");
+      return;
+    }
+    try {
+      const profile = await configuration.providerService.publishOwnProfile(
+        (response.locals.authUser as AuthUser).id,
+      );
+      if (!profile) {
+        sendError(
+          response,
+          409,
+          "PROFILE_NOT_READY",
+          "Publish at least one visible service listing before publishing your profile",
+        );
+        return;
+      }
+      response.json({ data: { profile } });
+    } catch (error) {
+      next(error);
+    }
+  });
   return router;
 }
 

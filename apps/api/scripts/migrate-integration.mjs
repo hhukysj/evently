@@ -21,6 +21,11 @@ const EXPECTED_MIGRATION_TAGS = [
   "0008_heavy_the_spike",
   "0009_evently_booking_foundation",
   "0010_booking_cancellation_conversations",
+  "0011_completion_reviews_reports",
+  "0012_venue_mice_foundation",
+  "0013_event_brief_workflow",
+  "0014_supplier_venue_linking_and_parity",
+  "0015_admin_governance_and_cvent_imports",
 ];
 
 const EXPECTED_HISTORY_COLUMNS = [
@@ -110,7 +115,56 @@ function assertDatabaseIdentity(identity) {
   }
 }
 
-async function assertOnlyBookingMigrationPending(client, migrations) {
+function isRecord(value) {
+  return typeof value === "object" && value !== null;
+}
+
+function safeDiagnosticCode(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1,24}$/.test(value)
+    ? value
+    : undefined;
+}
+
+function safeDiagnosticIdentifier(value) {
+  return typeof value === "string" && /^[A-Za-z0-9_.-]{1,128}$/.test(value)
+    ? value
+    : undefined;
+}
+
+function safeCauseMessage(value) {
+  if (typeof value !== "string") return undefined;
+  const message = value
+    .replace(/\bpostgres(?:ql)?:\/\/[^\s"'<>]+/gi, "[redacted connection URI]")
+    .replace(
+      /\b(password|passfile)\s*(?:[:=]\s*|\s+)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,
+      "$1=[redacted]",
+    )
+    .replace(/\b(host|user|database)\s+(?:"[^"]*"|'[^']*')/gi, "$1 [redacted]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 500);
+  return message || undefined;
+}
+
+function safePostgresDiagnostics(error) {
+  if (!isRecord(error)) return {};
+  const cause = isRecord(error.cause) ? error.cause : undefined;
+  const diagnostics = {};
+  const code = safeDiagnosticCode(error.code);
+  const causeCode = safeDiagnosticCode(cause?.code);
+  const causeMessage = safeCauseMessage(cause?.message);
+  const constraint = safeDiagnosticIdentifier(error.constraint);
+  const table = safeDiagnosticIdentifier(error.table);
+
+  if (code) diagnostics.code = code;
+  if (causeCode) diagnostics.causeCode = causeCode;
+  if (causeMessage) diagnostics.causeMessage = causeMessage;
+  if (constraint) diagnostics.constraint = constraint;
+  if (table) diagnostics.table = table;
+  return diagnostics;
+}
+
+async function assertApprovedVenueMigrationsPending(client, migrations) {
   let transactionOpen = false;
   try {
     await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
@@ -244,7 +298,9 @@ async function assertOnlyBookingMigrationPending(client, migrations) {
       column.data_type,
       column.is_nullable,
     ]);
-    if (JSON.stringify(actualColumns) !== JSON.stringify(EXPECTED_HISTORY_COLUMNS)) {
+    if (
+      JSON.stringify(actualColumns) !== JSON.stringify(EXPECTED_HISTORY_COLUMNS)
+    ) {
       throw new Error("Migration history table columns are unexpected.");
     }
 
@@ -252,8 +308,16 @@ async function assertOnlyBookingMigrationPending(client, migrations) {
       SELECT hash, created_at::text AS created_at
         FROM drizzle.__drizzle_migrations
        ORDER BY created_at, id`);
-    const appliedMigrations = migrations.slice(0, 10);
-    if (historyResult.rows.length !== appliedMigrations.length) {
+    const appliedCount = historyResult.rows.length;
+    const expectedBeforeFinal = migrations.slice(0, -1);
+    const appliedMigrations =
+      appliedCount === expectedBeforeFinal.length
+        ? expectedBeforeFinal
+        : expectedBeforeFinal.slice(0, -1);
+    if (
+      appliedCount < migrations.length - 2 ||
+      appliedCount > migrations.length - 1
+    ) {
       throw new Error("Applied migration history is incomplete or unexpected.");
     }
 
@@ -274,12 +338,21 @@ async function assertOnlyBookingMigrationPending(client, migrations) {
     const pendingMigrations = migrations.filter(
       (migration) => migration.when > latestAppliedTimestamp,
     );
+    const expectedPending = migrations.slice(appliedCount);
+    const isApprovedTail =
+      (expectedPending.length === 1 &&
+        expectedPending[0]?.tag ===
+          "0015_admin_governance_and_cvent_imports") ||
+      (expectedPending.length === 2 &&
+        expectedPending[0]?.tag === "0014_supplier_venue_linking_and_parity" &&
+        expectedPending[1]?.tag === "0015_admin_governance_and_cvent_imports");
     if (
       latestAppliedTimestamp !== appliedMigrations.at(-1)?.when ||
-      pendingMigrations.length !== 1 ||
-      pendingMigrations[0]?.tag !== "0010_booking_cancellation_conversations"
+      JSON.stringify(pendingMigrations.map(({ tag }) => tag)) !==
+        JSON.stringify(expectedPending.map(({ tag }) => tag)) ||
+      !isApprovedTail
     ) {
-      throw new Error("Migration 0010 is not the only pending migration.");
+      throw new Error("Only the approved venue migration tail may be pending.");
     }
   } finally {
     if (transactionOpen) {
@@ -290,7 +363,8 @@ async function assertOnlyBookingMigrationPending(client, migrations) {
 
 let client;
 let exitCode = 0;
-let failureMessage = "Integration migration failed; no credentials were logged.";
+let failureMessage =
+  "Integration migration failed; no credentials were logged.";
 
 try {
   const { databaseUrl, password } = requireApprovedTarget();
@@ -303,21 +377,28 @@ try {
   });
   await client.connect();
 
-  failureMessage = "Integration database identity or migration preflight failed.";
-  await assertOnlyBookingMigrationPending(client, migrations);
+  failureMessage =
+    "Integration database identity or migration preflight validation failed; connection details and credentials were not logged.";
+  await assertApprovedVenueMigrationsPending(client, migrations);
 
   failureMessage = "Integration migration failed.";
   const db = drizzle(client, { logger: false });
   await migrate(db, { migrationsFolder: join(apiRoot, "drizzle") });
-} catch {
+} catch (error) {
   console.error(failureMessage);
+  const diagnostics = safePostgresDiagnostics(error);
+  if (Object.keys(diagnostics).length > 0) {
+    console.error("Sanitized PostgreSQL error details", diagnostics);
+  }
   exitCode = 1;
 } finally {
   if (client) {
     try {
       await client.end();
     } catch {
-      console.error("Integration database connection could not be closed cleanly.");
+      console.error(
+        "Integration database connection could not be closed cleanly.",
+      );
       exitCode = 1;
     }
   }

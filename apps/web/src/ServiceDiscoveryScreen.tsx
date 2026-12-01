@@ -406,6 +406,11 @@ export function ServiceDiscoveryScreen() {
             {listings.map((listing) => (
               <li className="public-service-card" key={listing.id}>
                 <p className="eyebrow">{categoryName(listing)}</p>
+                {listing.isSample && (
+                  <p className="venue-sample-label">
+                    Sample listing — demonstration only; not bookable
+                  </p>
+                )}
                 <h3>
                   <a
                     href={`/services/${encodeURIComponent(listing.id)}${window.location.search}`}
@@ -423,7 +428,17 @@ export function ServiceDiscoveryScreen() {
                 <p className="public-service-provider">
                   Service provider: {listing.provider.displayName}
                 </p>
+                <p className="public-review-summary">
+                  {listing.provider.reviewSummary.reviewCount === 0
+                    ? "Provider has no reviews yet"
+                    : `Provider: ${listing.provider.reviewSummary.averageRating?.toFixed(1)} out of 5 · ${listing.provider.reviewSummary.reviewCount} ${listing.provider.reviewSummary.reviewCount === 1 ? "review" : "reviews"}`}
+                </p>
                 <p className="public-service-price">{priceText(listing)}</p>
+                <p className="public-review-summary">
+                  {listing.reviewSummary.reviewCount === 0
+                    ? "No reviews yet"
+                    : `${listing.reviewSummary.averageRating?.toFixed(1)} out of 5 · ${listing.reviewSummary.reviewCount} ${listing.reviewSummary.reviewCount === 1 ? "review" : "reviews"}`}
+                </p>
                 <a
                   className="text-link"
                   href={`/services/${encodeURIComponent(listing.id)}${window.location.search}`}

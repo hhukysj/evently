@@ -1,0 +1,939 @@
+{
+ "1": {
+  "url": "https://www.cvent.com/venues/new-delhi/hotel/the-leela-ambience-convention-hotel-delhi/venue-44f3b2b9-4ed9-48d6-b3c7-fafa8172574d",
+  "retrievedOn": "2026-11-19",
+  "rooms": 480,
+  "meetingSpaceSqFt": 83228,
+  "meetingRooms": 34,
+  "largestRoomSqFt": 24497,
+  "dataQualityNote": "Leela Delhi: Cvent theatre 3,600 vs V14 sourced Grand Sapphire theatre 3,000; do not overwrite official source.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "2": {
+  "url": "https://www.cvent.com/venues/new-delhi/hotel/taj-palace-new-delhi/venue-d79f10e1-3b76-4d31-b1de-7db32cd83c42",
+  "retrievedOn": "2026-11-19",
+  "rooms": 411,
+  "meetingSpaceSqFt": 99997,
+  "meetingRooms": 19,
+  "largestRoomSqFt": 12809,
+  "dataQualityNote": "Cvent list shows 411 rooms while another Cvent listing and Taj source show 403. Cvent meeting space totals also vary by page.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "3": {
+  "url": "https://www.cvent.com/venues/new-delhi/hotel/hyatt-regency-delhi/venue-ed18798d-2825-4d77-a6e3-9948a23a4940",
+  "retrievedOn": "2026-11-19",
+  "rooms": 507,
+  "meetingSpaceSqFt": 25951,
+  "meetingRooms": 11,
+  "largestRoomSqFt": 6564,
+  "dataQualityNote": "",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "4": {
+  "url": "https://www-eur.cvent.com/venues/gurgaon/luxury-hotel/itc-grand-bharat-a-luxury-collection-retreat-gurgaon-new-delhi-capital-region/venue-277c8c18-cf1a-4fb3-b0bd-31fbb51ae281",
+  "retrievedOn": "2026-11-19",
+  "rooms": 104,
+  "meetingSpaceSqFt": 9074,
+  "meetingRooms": 5,
+  "largestRoomSqFt": 4951.4,
+  "dataQualityNote": "",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "6": {
+  "url": "https://www.cvent.com/venues/jaipur/hotel/fairmont-jaipur/venue-4d6a6d7a-1849-4578-a963-b9fe526c00a2",
+  "retrievedOn": "2026-11-19",
+  "rooms": 245,
+  "meetingSpaceSqFt": 90000,
+  "meetingRooms": 11,
+  "largestRoomSqFt": 10678,
+  "dataQualityNote": "Some published length x width and area figures do not agree.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "7": {
+  "url": "https://www.cvent.com/venues/mumbai/hotel/grand-hyatt-mumbai/venue-1110ce21-adf7-419d-94b2-c2fac38ea260",
+  "retrievedOn": "2026-11-19",
+  "rooms": 548,
+  "meetingSpaceSqFt": 18374,
+  "meetingRooms": 17,
+  "largestRoomSqFt": 11480,
+  "dataQualityNote": "Cvent structured field 548 vs its own 547-room description and Hyatt official 547. Retain Hyatt source.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "8": {
+  "url": "https://www.cvent.com/venues/mumbai/hotel/the-westin-mumbai-powai-lake/venue-a56be7f7-64dd-4488-9b0a-3f861dd5524b",
+  "retrievedOn": "2026-11-19",
+  "rooms": 604,
+  "meetingSpaceSqFt": 54963,
+  "meetingRooms": 15,
+  "largestRoomSqFt": 13000,
+  "dataQualityNote": "Cvent 604 rooms vs original V14 600. Official inventory verification pending.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "9": {
+  "url": "https://www.cvent.com/venues/hyderabad/hotel/novotel-hyderabad-convention-centre-hicc/venue-d03cc7f4-6256-4c6f-bea4-c310a8b4e5c5",
+  "retrievedOn": "2026-11-19",
+  "rooms": 287,
+  "meetingSpaceSqFt": 100042,
+  "meetingRooms": 37,
+  "largestRoomSqFt": 66464,
+  "dataQualityNote": "287 guestrooms are in adjoining Novotel Hyderabad Convention Centre; HICC standalone convention complex has no hotel room inventory.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "11": {
+  "url": "https://www.cvent.com/venues/bengaluru/hotel/the-chancery-pavilion/venue-716fb7a5-8d94-41ff-9503-251e628adffa",
+  "retrievedOn": "2026-11-19",
+  "rooms": 223,
+  "meetingSpaceSqFt": 9675,
+  "meetingRooms": 6,
+  "largestRoomSqFt": 5088,
+  "dataQualityNote": "Corrected to 223 rooms after checking the official hotel website; agrees with Cvent.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "12": {
+  "url": "https://www.cvent.com/venues/panaji/resort/taj-cidade-de-goa-goa/venue-e3423bc8-a84f-44bb-acc3-5c9dc3eab7cb",
+  "retrievedOn": "2026-11-19",
+  "rooms": null,
+  "meetingSpaceSqFt": 53820,
+  "meetingRooms": 9,
+  "largestRoomSqFt": 10763.9,
+  "dataQualityNote": "Combined Taj Cidade de Goa complex listing; published 500 rooms include Heritage and Horizon and must not be assigned to Heritage alone.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "13": {
+  "url": "https://www-eur.cvent.com/venues/new-delhi/hotel/the-oberoi-new-delhi/venue-b4e26669-6633-4aed-9fc7-8c28c28e2513",
+  "retrievedOn": "2026-11-19",
+  "rooms": null,
+  "meetingSpaceSqFt": 8224,
+  "meetingRooms": 5,
+  "largestRoomSqFt": 4050,
+  "dataQualityNote": "Cvent count may include divisible spaces; meeting-room count is not sum of capacity rows.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "14": {
+  "url": "https://www.cvent.com/venues/gurugram/hotel/the-leela-ambience-gurugram-hotel-residences/venue-e34a32d8-e30d-483c-9454-7be38f856f37",
+  "retrievedOn": "2026-11-19",
+  "rooms": 323,
+  "meetingSpaceSqFt": 68607,
+  "meetingRooms": 13,
+  "largestRoomSqFt": 9200,
+  "dataQualityNote": "Cvent 323 rooms versus Leela official 412 rooms and residences total; inventory definitions may differ.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "15": {
+  "url": "https://www.cvent.com/venues/gurugram/hotel/grand-hyatt-gurgaon/venue-cf3b07d2-ae61-4529-8dd8-8ea74535c86f",
+  "retrievedOn": "2026-11-19",
+  "rooms": 214,
+  "meetingSpaceSqFt": 44000,
+  "meetingRooms": 11,
+  "largestRoomSqFt": 18720,
+  "dataQualityNote": "Cvent 214 guest rooms vs V14 442; significant discrepancy, verify current hotel inventory before correction.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "16": {
+  "url": "https://www.cvent.com/venues/agra/hotel/taj-hotel-convention-centre-agra/venue-23af9030-f4f1-483d-80c4-fe83b60e7f76",
+  "retrievedOn": "2026-11-19",
+  "rooms": 239,
+  "meetingSpaceSqFt": 39826,
+  "meetingRooms": 8,
+  "largestRoomSqFt": 14014,
+  "dataQualityNote": "",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "17": {
+  "url": "https://www-eur.cvent.com/venues/pune/hotel/conrad-pune/venue-b2d8ffd4-6f84-41a9-9f08-b389ff9a68b2",
+  "retrievedOn": "2026-11-19",
+  "rooms": 351,
+  "meetingSpaceSqFt": 11528,
+  "meetingRooms": 10,
+  "largestRoomSqFt": 8001,
+  "dataQualityNote": "",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "18": {
+  "url": "https://www-eur.cvent.com/venues/pune/hotel/jw-marriott-hotel-pune/venue-8cbde524-b8f4-44a4-8067-b3cf041dcea7",
+  "retrievedOn": "2026-11-19",
+  "rooms": null,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Exact Cvent venue page identified; hall schedule not fully extracted. Existing Marriott official schedules remain authoritative.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "19": {
+  "url": "https://www.cvent.com/venues/bengaluru/hotel/conrad-bengaluru/venue-a3e5760e-602d-49d2-a590-5fb70d6299dd",
+  "retrievedOn": "2026-11-19",
+  "rooms": 285,
+  "meetingSpaceSqFt": 17000,
+  "meetingRooms": 16,
+  "largestRoomSqFt": 7548,
+  "dataQualityNote": "",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "20": {
+  "url": "https://www.cvent.com/venues/bengaluru/hotel/sheraton-grand-bengaluru-whitefield-hotel-convention-center/venue-d74d50bc-2afd-45a8-b864-303e27e6bf7e",
+  "retrievedOn": "2026-11-19",
+  "rooms": 360,
+  "meetingSpaceSqFt": 45047,
+  "meetingRooms": 19,
+  "largestRoomSqFt": 12920,
+  "dataQualityNote": "Cvent largest-room summary reports 12,920 sq.ft., but its Convention Space is listed at 14,884 sq.ft.; inconsistent ordering/possibly indoor vs pre-function definition.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "21": {
+  "url": "https://www.cvent.com/venues/hyderabad/luxury-hotel/taj-krishna-hyderabad/venue-219497bf-855e-4597-9a4e-61eea927cb6e",
+  "retrievedOn": "2026-11-19",
+  "rooms": 260,
+  "meetingSpaceSqFt": 35714,
+  "meetingRooms": 7,
+  "largestRoomSqFt": 9700,
+  "dataQualityNote": "Cvent description 261 rooms but structured venue details list 260; official Taj 260 retained.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "22": {
+  "url": "https://www.cvent.com/venues/kochi/hotel/grand-hyatt-kochi-bolgatty-and-lulu-bolgatty-international-convention-center/venue-c6714347-b939-4f9d-a6a5-b7c107a155dd",
+  "retrievedOn": "2026-11-19",
+  "rooms": 264,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": 7750,
+  "dataQualityNote": "Cvent listing includes LuLu Bolgatty International Convention Centre in addition to hotel halls; attribution must be checked.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "23": {
+  "url": "https://www.cvent.com/venues/kochi/luxury-hotel/le-m%C3%A9ridien-kochi/venue-6bbfa4fb-6615-4678-b6d7-31807fb20b13",
+  "retrievedOn": "2026-11-19",
+  "rooms": 228,
+  "meetingSpaceSqFt": 59395,
+  "meetingRooms": 12,
+  "largestRoomSqFt": 14423.6,
+  "dataQualityNote": "Cvent structured rooms 228 vs its description 223 and original V14 223; retain hotel evidence.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "24": {
+  "url": "https://www.cvent.com/venues/kolkata/hotel/itc-royal-bengal-a-luxury-collection-hotel-kolkata/venue-fd37b216-4acf-40ac-9785-b66178495bc3",
+  "retrievedOn": "2026-11-19",
+  "rooms": 456,
+  "meetingSpaceSqFt": 49309.5,
+  "meetingRooms": 12,
+  "largestRoomSqFt": 16468.8,
+  "dataQualityNote": "Cvent FAQ mentions 8 meeting rooms; summary reports 12 including possible subdivisions.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "25": {
+  "url": "https://www-eur.cvent.com/venues/gandhinagar/hotel/the-leela-gandhinagar/venue-2394dd79-5b25-4582-ac76-0b12e3f97925",
+  "retrievedOn": "2026-11-19",
+  "rooms": 318,
+  "meetingSpaceSqFt": 2999,
+  "meetingRooms": 14,
+  "largestRoomSqFt": 2886,
+  "dataQualityNote": "Cvent total meeting space 2,999 sq.ft. is less than its separately listed Bandhej room 3,759 sq.ft. and outdoor 11,344 sq.ft.; internally inconsistent.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "26": {
+  "url": "https://www.cvent.com/venues/ahmedabad/hotel/hyatt-regency-ahmedabad/venue-d3d2519f-4ee3-41ed-b702-37334615f860",
+  "retrievedOn": "2026-11-19",
+  "rooms": 210,
+  "meetingSpaceSqFt": 12518,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent structured rooms 210 vs page narrative 269; room tally needs review.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "27": {
+  "url": "https://www.cvent.com/venues/udaipur/hotel/raffles-udaipur/venue-ec853b3b-caa7-46cc-96d3-a8c7d209a202",
+  "retrievedOn": "2026-11-19",
+  "rooms": 101,
+  "meetingSpaceSqFt": 94422,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent event-space figure potentially includes extensive grounds/outdoor space.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "28": {
+  "url": "https://www.cvent.com/venues/udaipur/resort/taj-aravali-resort-spa-udaipur/venue-50f7713b-57d1-48d0-8539-12c81e6acf0e",
+  "retrievedOn": "2026-11-19",
+  "rooms": 176,
+  "meetingSpaceSqFt": 94937,
+  "meetingRooms": 6,
+  "largestRoomSqFt": 5300,
+  "dataQualityNote": "Cvent Grand Ballroom 1/2 show impossible area 1 sq.ft.; excluded from hall import. Total includes large outdoor lawns.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "29": {
+  "url": "https://www.cvent.com/venues/jodhpur/hotel/radisson-jodhpur/venue-ad1977d3-b12c-4c18-8f2c-c32d1d083263",
+  "retrievedOn": "2026-11-19",
+  "rooms": 96,
+  "meetingSpaceSqFt": 4250,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "30": {
+  "url": "https://www.cvent.com/venues/bhopal/hotel/the-taj-lakefront-bhopal/venue-9f3f5f12-8100-49ec-8b4e-93d9b2b9a343",
+  "retrievedOn": "2026-11-19",
+  "rooms": 152,
+  "meetingSpaceSqFt": 3804,
+  "meetingRooms": 3,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "32": {
+  "url": "https://www.cvent.com/venues/guwahati/hotel/radisson-blu-hotel-guwahati/venue-2c8eb37a-991a-4b4d-bc08-c3a9739da300",
+  "retrievedOn": "2026-11-19",
+  "rooms": 196,
+  "meetingSpaceSqFt": 19170,
+  "meetingRooms": 8,
+  "largestRoomSqFt": 5120,
+  "dataQualityNote": "Cvent shows Hall 1-3 600 theatre but maximum room capacity 450; verify with hotel.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "33": {
+  "url": "https://www.cvent.com/venues/kolkata/hotel/taj-city-centre-new-town-kolkata/venue-994ea4e1-7f92-453b-9d5e-82eb342c937f",
+  "retrievedOn": "2026-11-19",
+  "rooms": 147,
+  "meetingSpaceSqFt": 2933,
+  "meetingRooms": 4,
+  "largestRoomSqFt": 7061.1,
+  "dataQualityNote": "Cvent total meeting area 2,933 sq.ft. is less than its largest hall Crystal at 7,061 sq.ft.; internally inconsistent.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "34": {
+  "url": "https://www.cvent.com/venues/jaipur/hotel/novotel-jaipur-convention-centre/venue-5643c09b-6478-4bf6-b487-585da15a7e76",
+  "retrievedOn": "2026-11-19",
+  "rooms": 226,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": 14,
+  "largestRoomSqFt": 106778,
+  "dataQualityNote": "Cvent unusually large private and outdoor space totals, and two exhibition halls of 106,778 sq.ft. each; hotel and adjoining JECC convention areas combined.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "35": {
+  "url": "https://www.cvent.com/venues/panaji/resort/taj-cidade-de-goa-horizon-goa/venue-6c047db0-aff4-47b0-9f95-f277c8c25e60",
+  "retrievedOn": "2026-11-19",
+  "rooms": null,
+  "meetingSpaceSqFt": 53820,
+  "meetingRooms": 9,
+  "largestRoomSqFt": 10763.9,
+  "dataQualityNote": "Cvent 500 rooms represents Taj Cidade de Goa Heritage + Horizon combined. V14 Horizon 299 verified is a separate wing; do not override.",
+  "source": "Cvent Supplier Network",
+  "type": "Secondary venue listing; confirmation required"
+ },
+ "37": {
+  "url": "https://www.cvent.com/venues/new-delhi/hotel/jw-marriott-hotel-new-delhi-aerocity/venue-ad335991-2501-433c-91df-b331321576df",
+  "retrievedOn": "2026-11-19",
+  "rooms": 509,
+  "meetingSpaceSqFt": 22206,
+  "meetingRooms": 11,
+  "largestRoomSqFt": 11861.8,
+  "dataQualityNote": "Airport-area conference hotel"
+ },
+ "38": {
+  "url": "https://www.cvent.com/venues/new-delhi/hotel/pullman-new-delhi-aerocity/venue-47ea07a5-1a02-4721-b3b1-2e5d9c5bb5b9",
+  "retrievedOn": "2026-11-19",
+  "rooms": 270,
+  "meetingSpaceSqFt": 40148,
+  "meetingRooms": 17,
+  "largestRoomSqFt": 8600.4,
+  "dataQualityNote": "Cvent property rooms exclude adjoining Novotel inventory"
+ },
+ "39": {
+  "url": "https://www.cvent.com/venues/new-delhi/hotel/andaz-delhi-by-hyatt/venue-cbf843c0-a8fa-489a-b418-6aa31f1a80d5",
+  "retrievedOn": "2026-11-19",
+  "rooms": 401,
+  "meetingSpaceSqFt": 37500,
+  "meetingRooms": 8,
+  "largestRoomSqFt": 10721,
+  "dataQualityNote": "Large ballroom and event spaces"
+ },
+ "40": {
+  "url": "https://www.cvent.com/venues/new-delhi/hotel/aloft-by-marriott-new-delhi-aerocity/venue-063efb7c-8e34-40d2-8af5-97df1e841d60",
+  "retrievedOn": "2026-11-19",
+  "rooms": 253,
+  "meetingSpaceSqFt": 6405,
+  "meetingRooms": 7,
+  "largestRoomSqFt": 2723.3,
+  "dataQualityNote": "Meeting rooms and terrace"
+ },
+ "41": {
+  "url": "https://www.cvent.com/venues/new-delhi/hotel/holiday-inn-new-delhi-aerocity/venue-63c6cb81-0535-48b9-8cf6-621e012286c1",
+  "retrievedOn": "2026-11-19",
+  "rooms": 265,
+  "meetingSpaceSqFt": 9010,
+  "meetingRooms": 9,
+  "largestRoomSqFt": 4110,
+  "dataQualityNote": "Meeting space reportedly hosts up to 600"
+ },
+ "42": {
+  "url": "https://www.cvent.com/venues/new-delhi/luxury-hotel/shangri-la-eros-new-delhi/venue-7012b2a8-fce3-4fc1-a15c-58d8da8f7d5f",
+  "retrievedOn": "2026-11-19",
+  "rooms": 320,
+  "meetingSpaceSqFt": 17646,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Ballroom and breakout rooms"
+ },
+ "43": {
+  "url": "https://www.cvent.com/venues/new-delhi/luxury-hotel/le-m%C3%83%C2%A9ridien-new-delhi/venue-1a285e58-b890-4fa4-a8d8-cf555fa6525d",
+  "retrievedOn": "2026-11-19",
+  "rooms": 358,
+  "meetingSpaceSqFt": 22432,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Central Delhi conference hotel"
+ },
+ "44": {
+  "url": "https://www.cvent.com/venues/new-delhi/luxury-hotel/taj-mahal-new-delhi/venue-2133f886-28a5-4f9a-bbe1-6abf0d4a99e9",
+  "retrievedOn": "2026-11-19",
+  "rooms": 213,
+  "meetingSpaceSqFt": 74249,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Multiple meeting rooms and gardens"
+ },
+ "45": {
+  "url": "https://www.cvent.com/venues/new-delhi/hotel/the-leela-palace-new-delhi/venue-322037d7-5fbe-40a6-92a2-5f1f8028d009",
+  "retrievedOn": "2026-11-19",
+  "rooms": 254,
+  "meetingSpaceSqFt": 800,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent total meeting-space figure conflicts with its narrative about banquet space"
+ },
+ "46": {
+  "url": "https://www.cvent.com/venues/new-delhi/hotel/welcomhotel-by-itc-hotels-dwarka-new-delhi/venue-a73e0c77-06d2-4d3b-9e29-50fb0c91617e",
+  "retrievedOn": "2026-11-19",
+  "rooms": 392,
+  "meetingSpaceSqFt": 20569,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Banquet and conference venues"
+ },
+ "47": {
+  "url": "https://www.cvent.com/venues/mumbai/hotel/jw-marriott-mumbai-juhu/venue-04f53abb-3ca5-4016-97be-91fe8e900aec",
+  "retrievedOn": "2026-11-19",
+  "rooms": 358,
+  "meetingSpaceSqFt": 21675,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Beachside hotel with meeting venues"
+ },
+ "48": {
+  "url": "https://www.cvent.com/venues/mumbai/hotel/jw-marriott-mumbai-sahar/venue-3547d60a-e364-4e9c-8818-9c7e66bf84b6",
+  "retrievedOn": "2026-11-19",
+  "rooms": 587,
+  "meetingSpaceSqFt": 26425,
+  "meetingRooms": 11,
+  "largestRoomSqFt": 53991.8,
+  "dataQualityNote": "Cvent largest space is greater than stated total meeting space"
+ },
+ "49": {
+  "url": "https://www.cvent.com/venues/mumbai/luxury-hotel/the-st-regis-mumbai/venue-1f46e5ca-0b90-4c4e-9632-cf2648890468",
+  "retrievedOn": "2026-11-19",
+  "rooms": 391,
+  "meetingSpaceSqFt": 49957,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "High-rise meeting and wedding venue"
+ },
+ "50": {
+  "url": "https://www.cvent.com/venues/mumbai/hotel/the-leela-mumbai/venue-79f8aa25-5faa-46ec-ab37-2eec46847d26",
+  "retrievedOn": "2026-11-19",
+  "rooms": 391,
+  "meetingSpaceSqFt": 26256,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Conference hotel near airport"
+ },
+ "51": {
+  "url": "https://www.cvent.com/venues/mumbai/luxury-hotel/taj-lands-end/venue-3f3ea6e4-a34d-48fa-a49a-7e4ed3a1554f",
+  "retrievedOn": "2026-11-19",
+  "rooms": 486,
+  "meetingSpaceSqFt": 68060,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Seafront hotel with conferences and receptions"
+ },
+ "52": {
+  "url": "https://www.cvent.com/venues/mumbai/hotel/the-taj-mahal-palace/venue-0abb0d8a-960b-4857-af10-45665ca3d7b3",
+  "retrievedOn": "2026-11-19",
+  "rooms": 285,
+  "meetingSpaceSqFt": 263038,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent Palace listing room inventory may exclude Tower; meeting area exceptionally large and requires confirmation"
+ },
+ "53": {
+  "url": "https://www.cvent.com/venues/mumbai/luxury-hotel/four-seasons-hotel-mumbai/venue-3dc95669-a219-4424-9369-6806ddc303f6",
+  "retrievedOn": "2026-11-19",
+  "rooms": 207,
+  "meetingSpaceSqFt": 20947,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Ballroom and business events"
+ },
+ "54": {
+  "url": "https://www.cvent.com/venues/mumbai/hotel/fairmont-mumbai/venue-e5551626-762b-4164-89a5-bd483f8c8277",
+  "retrievedOn": "2026-11-19",
+  "rooms": 446,
+  "meetingSpaceSqFt": 21000,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent largest hall listed slightly larger than total meeting space"
+ },
+ "55": {
+  "url": "https://www.cvent.com/venues/mumbai/luxury-hotel/sofitel-mumbai-bkc/venue-ddc43703-9827-4582-9a53-a690b0d2e835",
+  "retrievedOn": "2026-11-19",
+  "rooms": 302,
+  "meetingSpaceSqFt": 2822,
+  "meetingRooms": 10,
+  "largestRoomSqFt": 13132,
+  "dataQualityNote": "Cvent total meeting-space figure differs from the separately listed La Grande Maison venue"
+ },
+ "56": {
+  "url": "https://www.cvent.com/venues/mumbai/hotel/ibis-mumbai-bkc/venue-85957a7c-af58-4247-a6cd-c5adf57095eb",
+  "retrievedOn": "2026-11-19",
+  "rooms": 206,
+  "meetingSpaceSqFt": 377,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Compact boardroom meeting space"
+ },
+ "57": {
+  "url": "https://www.cvent.com/venues/mumbai/hotel/hotel-kohinoor-elite/venue-57a1e054-38ac-4d60-8901-a56b0126f9ca",
+  "retrievedOn": "2026-11-19",
+  "rooms": 100,
+  "meetingSpaceSqFt": 1500,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "One banquet hall"
+ },
+ "58": {
+  "url": "https://www.cvent.com/venues/bengaluru/luxury-hotel/the-ritz-carlton-bangalore/venue-d36102cf-c23d-49e0-876a-9180b76caa3d",
+  "retrievedOn": "2026-11-19",
+  "rooms": 277,
+  "meetingSpaceSqFt": 22604,
+  "meetingRooms": 8,
+  "largestRoomSqFt": 5830,
+  "dataQualityNote": "Pillarless ballroom and breakout rooms"
+ },
+ "59": {
+  "url": "https://www.cvent.com/venues/bengaluru/hotel/jw-marriott-hotel-bengaluru/venue-9e768371-d0a2-4dcc-8b5f-fefbf09273fb",
+  "retrievedOn": "2026-11-19",
+  "rooms": 281,
+  "meetingSpaceSqFt": 12056,
+  "meetingRooms": 10,
+  "largestRoomSqFt": 7954.5,
+  "dataQualityNote": "Cvent description and total area use different event space definitions"
+ },
+ "60": {
+  "url": "https://www.cvent.com/venues/bengaluru/luxury-hotel/four-seasons-hotel-bengaluru-at-embassy-one/venue-b1ecee0b-2f12-49da-84ee-c9be9f62ab38",
+  "retrievedOn": "2026-11-19",
+  "rooms": 230,
+  "meetingSpaceSqFt": 19592,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Indoor-outdoor meetings"
+ },
+ "61": {
+  "url": "https://www.cvent.com/venues/bengaluru/hotel/hilton-bengaluru-embassy-manyata-business-park/venue-a7aeb75f-a733-41a9-80e8-961ca3bc8e11",
+  "retrievedOn": "2026-11-19",
+  "rooms": 266,
+  "meetingSpaceSqFt": 60000,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Convention center shared with surrounding complex; property room count only"
+ },
+ "62": {
+  "url": "https://www.cvent.com/venues/bengaluru/hotel/the-leela-palace-bengaluru/venue-39e57f2d-0d09-42f6-8a69-e2e2e938dc6b",
+  "retrievedOn": "2026-11-19",
+  "rooms": 357,
+  "meetingSpaceSqFt": 31767,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Large indoor and outdoor venues"
+ },
+ "63": {
+  "url": "https://www.cvent.com/venues/bengaluru/hotel/radisson-blu-bengaluru-outer-ring-road/venue-a358af31-b355-4a7c-a4f6-f7a6c19197fc",
+  "retrievedOn": "2026-11-19",
+  "rooms": 218,
+  "meetingSpaceSqFt": 12000,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Ballroom and breakout spaces"
+ },
+ "64": {
+  "url": "https://www.cvent.com/venues/bengaluru/hotel/the-leela-bhartiya-city-bengaluru-hotel-convention-residences/venue-305f231b-af2a-4ed9-b6e6-b18dc6944094",
+  "retrievedOn": "2026-11-19",
+  "rooms": 281,
+  "meetingSpaceSqFt": 102659,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Hotel convention complex; Cvent total includes several venue types"
+ },
+ "65": {
+  "url": "https://www.cvent.com/venues/bengaluru/hotel/doubletree-by-hilton-bengaluru-whitefield/venue-d79e8785-d542-4cc9-bc99-3770cf37dede",
+  "retrievedOn": "2026-11-19",
+  "rooms": 180,
+  "meetingSpaceSqFt": 6223,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Meeting and event venues"
+ },
+ "66": {
+  "url": "https://www.cvent.com/venues/bengaluru/luxury-hotel/taj-west-end-bengaluru/venue-f9d4fbf6-29a3-4eab-8925-ef8e5b4ee935",
+  "retrievedOn": "2026-11-19",
+  "rooms": 117,
+  "meetingSpaceSqFt": 30107,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Garden and event facilities"
+ },
+ "67": {
+  "url": "https://www.cvent.com/venues/bengaluru/hotel/jw-marriott-bengaluru-prestige-golfshire-resort-spa/venue-7562f2f0-0dbf-40bf-8add-6ab397c24dde",
+  "retrievedOn": "2026-11-19",
+  "rooms": 301,
+  "meetingSpaceSqFt": 160382,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Description states 140468 sq ft while listing total is 160382; verify scope"
+ },
+ "68": {
+  "url": "https://www.cvent.com/venues/hyderabad/hotel/the-westin-hyderabad-mindspace/venue-8c152dcb-dacd-49c0-b230-b71cbcde4cdc",
+  "retrievedOn": "2026-11-19",
+  "rooms": 427,
+  "meetingSpaceSqFt": 21485,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Large MICE meeting venue"
+ },
+ "69": {
+  "url": "https://www.cvent.com/venues/hyderabad/luxury-hotel/park-hyatt-hyderabad/venue-09cdb175-3034-4858-91a9-e8189118e305",
+  "retrievedOn": "2026-11-19",
+  "rooms": 250,
+  "meetingSpaceSqFt": 12000,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Narrative describes wider events area than listing metric"
+ },
+ "70": {
+  "url": "https://www.cvent.com/venues/hyderabad/hotel/novotel-hyderabad-convention-centre-hicc/venue-d03cc7f4-6256-4c6f-bea4-c310a8b4e5c5",
+  "retrievedOn": "2026-11-19",
+  "rooms": 287,
+  "meetingSpaceSqFt": 100042,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent convention center spaces belong to linked HICC complex, not hotel room inventory; Novotel hotel rooms only"
+ },
+ "71": {
+  "url": "https://www-eur.cvent.com/meeting-event-planning/india/hyderabad/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 295,
+  "meetingSpaceSqFt": 37738,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent Hyderabad venue directory; individual listing not independently retrieved"
+ },
+ "72": {
+  "url": "https://www-eur.cvent.com/meeting-event-planning/india/hyderabad/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 168,
+  "meetingSpaceSqFt": 30236,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent Hyderabad venue directory; individual listing not independently retrieved"
+ },
+ "73": {
+  "url": "https://www.cvent.com/meeting-event-planning/india/hyderabad/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 82,
+  "meetingSpaceSqFt": 6189,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent Hyderabad city directory"
+ },
+ "74": {
+  "url": "https://www.cvent.com/meeting-event-planning/india/chennai/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 326,
+  "meetingSpaceSqFt": 30000,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent Chennai venue directory"
+ },
+ "75": {
+  "url": "https://www.cvent.com/venues/chennai/hotel/courtyard-by-marriott-chennai/venue-2af70134-342b-4cfa-88ef-c4cb8a11415e",
+  "retrievedOn": "2026-11-19",
+  "rooms": 242,
+  "meetingSpaceSqFt": 5091,
+  "meetingRooms": 8,
+  "largestRoomSqFt": 882.6,
+  "dataQualityNote": "Named meeting rooms and dimensions"
+ },
+ "76": {
+  "url": "https://www.cvent.com/meeting-event-planning/india/chennai/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 99,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "City directory rooms and meeting-room count"
+ },
+ "77": {
+  "url": "https://www.cvent.com/meeting-event-planning/india/chennai/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 90,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "City directory room count"
+ },
+ "78": {
+  "url": "https://www-eur.cvent.com/venues/pune/hotel/hyatt-regency-pune/venue-d3ca9186-715a-4200-affb-1de55a9479cf",
+  "retrievedOn": "2026-11-19",
+  "rooms": 301,
+  "meetingSpaceSqFt": 38000,
+  "meetingRooms": 7,
+  "largestRoomSqFt": 6900,
+  "dataQualityNote": "Meeting room layout and capacity chart"
+ },
+ "79": {
+  "url": "https://www-eur.cvent.com/venues/pune/hotel/courtyard-by-marriott-pune-hinjewadi/venue-3017cc5b-98c0-437e-abec-e9eec33399f9",
+  "retrievedOn": "2026-11-19",
+  "rooms": 153,
+  "meetingSpaceSqFt": 3326,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent total meeting area excludes some listed outdoor spaces"
+ },
+ "80": {
+  "url": "https://www.cvent.com/venues/pune/hotel/the-westin-pune-koregaon-park/venue-12566757-858b-4354-89fc-b14ca6e6eaf9",
+  "retrievedOn": "2026-11-19",
+  "rooms": 277,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Venue summary mentions 1470 square meters of meeting space"
+ },
+ "81": {
+  "url": "https://www.cvent.com/meeting-event-planning/india/pune/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 46,
+  "meetingSpaceSqFt": 30000,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "City directory with several conference rooms"
+ },
+ "82": {
+  "url": "https://www.cvent.com/venues/jaipur/hotel/taj-amer-jaipur/venue-aa967edf-08ee-4dfe-9be5-6807d5dbbc0f",
+  "retrievedOn": "2026-11-19",
+  "rooms": 245,
+  "meetingSpaceSqFt": 29224,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Jaigarh ballroom up to 1000 guests"
+ },
+ "83": {
+  "url": "https://www.cvent.com/venues/jaipur/hotel/holiday-inn-jaipur-city-centre/venue-e079cede-4572-4779-b30d-4e7030b33f31",
+  "retrievedOn": "2026-11-19",
+  "rooms": 171,
+  "meetingSpaceSqFt": 5000,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Narrative references broader indoor-outdoor banquet space than listing metric"
+ },
+ "84": {
+  "url": "https://www.cvent.com/venues/jaipur/hotel/raffles-jaipur/venue-4033340a-5ea2-45b8-8689-726738820544",
+  "retrievedOn": "2026-11-19",
+  "rooms": 50,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Outdoor events space indicated, detailed room chart absent"
+ },
+ "85": {
+  "url": "https://www.cvent.com/venues/jaipur/hotel/the-fern-habitat-jaipur/venue-5aaebbd9-7d17-419b-bec2-310cdc28c866",
+  "retrievedOn": "2026-11-19",
+  "rooms": 152,
+  "meetingSpaceSqFt": 14950,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "6 meeting rooms; capacity up to 500 stated"
+ },
+ "86": {
+  "url": "https://www.cvent.com/meeting-event-planning/india/jaipur/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 47,
+  "meetingSpaceSqFt": 3500,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent city directory"
+ },
+ "87": {
+  "url": "https://www.cvent.com/meeting-event-planning/india/jaipur/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 92,
+  "meetingSpaceSqFt": 4327,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent city directory"
+ },
+ "88": {
+  "url": "https://www.cvent.com/meeting-event-planning/india/jaipur/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 145,
+  "meetingSpaceSqFt": 592,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent city directory listing as Hotel ibis Jaipur"
+ },
+ "89": {
+  "url": "https://www.cvent.com/meeting-event-planning/india/jaipur/venues",
+  "retrievedOn": "2026-11-19",
+  "rooms": 83,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent city directory"
+ },
+ "90": {
+  "url": "https://www.cvent.com/venues/goa/hotel/holiday-inn-goa-candolim/venue-607216f1-2a7f-4bc0-a2c2-08095b145081",
+  "retrievedOn": "2026-11-19",
+  "rooms": 104,
+  "meetingSpaceSqFt": 2000,
+  "meetingRooms": 4,
+  "largestRoomSqFt": 2000,
+  "dataQualityNote": "Beach-adjacent event hotel"
+ },
+ "91": {
+  "url": "https://www.cvent.com/venues/goa/hotel/nanutel/venue-d1ed3ae1-ddb8-4c6d-b38b-60f61c8b3603",
+  "retrievedOn": "2026-11-19",
+  "rooms": 55,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "One conference hall with published 100-pax capacity; Cvent uses placeholder 1 sq ft area, ignored"
+ },
+ "92": {
+  "url": "https://www.cvent.com/venues/goa/hotel/neelams-the-grand/venue-90d402bb-5743-48e0-aa0a-19b72270bc4e",
+  "retrievedOn": "2026-11-19",
+  "rooms": 140,
+  "meetingSpaceSqFt": 80621,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "6 meeting rooms; large total may include outdoor venues"
+ },
+ "93": {
+  "url": "https://www.cvent.com/venues/goa/resort/royal-orchid-beach-resort-spa-goa/venue-599b389f-db78-449c-b037-1b8a509048c8",
+  "retrievedOn": "2026-11-19",
+  "rooms": 69,
+  "meetingSpaceSqFt": 23765,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Guest room figure differs from narrative count of 73; confirm property directly"
+ },
+ "94": {
+  "url": "https://www.cvent.com/venues/kochi/hotel/taj-malabar-resort-spa-cochin/venue-d7beb4fd-e36c-4fe2-9780-8d441806dad0",
+  "retrievedOn": "2026-11-19",
+  "rooms": 93,
+  "meetingSpaceSqFt": 3724,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent largest outdoor area exceeds reported indoor meeting-space total"
+ },
+ "95": {
+  "url": "https://www.cvent.com/venues/kochi/hotel/the-avenue-regent/venue-87beaadc-da6b-43e3-8c91-fe0fa314c20e",
+  "retrievedOn": "2026-11-19",
+  "rooms": 53,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Cvent city venue directory"
+ },
+ "96": {
+  "url": "https://www.cvent.com/venues/kochi/hotel/keys-hotel-kochi/venue-b12cdba1-654e-46f9-a3d5-511488cc25d3",
+  "retrievedOn": "2026-11-19",
+  "rooms": 151,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Corporate meetings"
+ },
+ "97": {
+  "url": "https://www.cvent.com/venues/kochi/hotel/riviera-suites/venue-0c60bcbf-d8ed-413a-a1d1-e56c3da59bf4",
+  "retrievedOn": "2026-11-19",
+  "rooms": 124,
+  "meetingSpaceSqFt": null,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Conference suites"
+ },
+ "98": {
+  "url": "https://www.cvent.com/venues/chandigarh/hotel/taj-chandigarh/venue-a01bd5b2-c774-4032-a340-b6f09c1e77f3",
+  "retrievedOn": "2026-11-19",
+  "rooms": 149,
+  "meetingSpaceSqFt": 3224,
+  "meetingRooms": 7,
+  "largestRoomSqFt": 3993.4,
+  "dataQualityNote": "Hotel conference halls"
+ },
+ "99": {
+  "url": "https://www.cvent.com/venues/chandigarh/hotel/hyatt-centric-sector-17-chandigarh/venue-c8f85ecc-ff82-4188-b727-5fc8de684f7c",
+  "retrievedOn": "2026-11-19",
+  "rooms": 145,
+  "meetingSpaceSqFt": 26145,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Indoor and outdoor event spaces"
+ },
+ "100": {
+  "url": "https://www.cvent.com/venues/chandigarh/hotel/hotel-shivalik-view/venue-70e0ec31-ef7b-4952-8cd7-260e6bc40db5",
+  "retrievedOn": "2026-11-19",
+  "rooms": 104,
+  "meetingSpaceSqFt": 4252,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Seven function and meeting rooms"
+ },
+ "101": {
+  "url": "https://www.cvent.com/venues/chandigarh/hotel/the-piccadily/venue-7636e79c-678b-4b7f-83cb-61d139588d67",
+  "retrievedOn": "2026-11-19",
+  "rooms": 47,
+  "meetingSpaceSqFt": 3602,
+  "meetingRooms": null,
+  "largestRoomSqFt": null,
+  "dataQualityNote": "Banquet and event facilities"
+ }
+}

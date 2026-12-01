@@ -1,7 +1,9 @@
 import type {
+  PublicServiceListingDetailDto,
   PublicServiceListingDto,
   PublicServiceListingQuery,
 } from "@evently/shared";
+import { publicServiceListingDetailDtoSchema } from "@evently/shared";
 
 export interface PublicServiceListingPage {
   listings: PublicServiceListingDto[];
@@ -107,9 +109,20 @@ export function fetchPublicServiceListings(
 export function fetchPublicServiceListing(
   listingId: string,
   signal?: AbortSignal,
-): Promise<{ listing: PublicServiceListingDto }> {
-  return getJson(
+): Promise<{ listing: PublicServiceListingDetailDto }> {
+  return getJson<{ listing: unknown }>(
     `/api/v1/service-listings/${encodeURIComponent(listingId)}`,
     signal,
-  );
+  ).then((result) => {
+    const parsed = publicServiceListingDetailDtoSchema.safeParse(
+      result.listing,
+    );
+    if (!parsed.success) {
+      throw new PublicServiceListingApiError(
+        "The server returned invalid service details.",
+        502,
+      );
+    }
+    return { listing: parsed.data };
+  });
 }
