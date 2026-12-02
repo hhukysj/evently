@@ -18,6 +18,7 @@ const adminEmail = `${emailPrefix}-admin@example.test`;
 const customerEmail = `${emailPrefix}-customer@example.test`;
 const supplierEmail = `${emailPrefix}-supplier@example.test`;
 const briefTitle = `E2E event brief ${runId}`;
+const briefVenueName = `E2E brief venue ${runId}`;
 const claimVenueName = `E2E claim venue ${runId}`;
 const csvVenueName = `E2E CSV venue ${runId}`;
 const csvHallName = `E2E CSV hall ${runId}`;
@@ -28,6 +29,7 @@ let adminId: string | undefined;
 let customerId: string | undefined;
 let supplierId: string | undefined;
 let supplierProfileId: string | undefined;
+let briefVenueId: string | undefined;
 let supplierVenueId: string | undefined;
 let safeDatabaseConfirmed = false;
 
@@ -80,6 +82,7 @@ test.beforeAll(async () => {
   adminId = await seedUser(adminEmail, "admin", passwordHash);
   customerId = await seedUser(customerEmail, "customer", passwordHash);
   supplierId = await seedUser(supplierEmail, "professional", passwordHash);
+  briefVenueId = await seedVenue(briefVenueName);
   supplierVenueId = await seedVenue(claimVenueName);
 
   const application = await db.query(
@@ -144,7 +147,7 @@ test.afterAll(async () => {
     const csvVenueIds = csvVenueRows.rows.map(({ id }) => id);
     const venueIds = [
       ...new Set(
-        [...csvVenueIds, supplierVenueId].filter(
+        [...csvVenueIds, briefVenueId, supplierVenueId].filter(
           (id): id is string => id !== undefined,
         ),
       ),
@@ -233,6 +236,12 @@ test("customer submits an event brief for admin handling without supplier dispat
     .getByLabel("Timezone (IANA)", { exact: true })
     .fill("Asia/Kolkata");
   await editor.getByLabel("Delegates or guests", { exact: true }).fill("40");
+  const briefVenueCheckbox = editor
+    .locator(".event-brief-venue-picker label")
+    .filter({ hasText: briefVenueName })
+    .getByRole("checkbox");
+  await expect(briefVenueCheckbox).toBeVisible();
+  await briefVenueCheckbox.check();
 
   const createResponsePromise = page.waitForResponse(
     (response) =>
@@ -258,12 +267,21 @@ test("customer submits an event brief for admin handling without supplier dispat
   await expect(customerCard).toContainText("submitted");
   await expect(customerCard).toContainText("Submitted to Evently · new");
 
-  const dispatchRows = await db?.query<{ count: string }>(
-    `SELECT count(*)::text AS count FROM event_brief_venues
-      WHERE event_brief_id = $1`,
+  const approvedSupplierRows = await db?.query<{ count: string }>(
+    `SELECT count(*)::text AS count
+       FROM event_brief_venues AS brief_venue
+       JOIN venue_claims AS claim ON claim.venue_id = brief_venue.venue_id
+      WHERE brief_venue.event_brief_id = $1
+        AND claim.status = 'approved'`,
     [briefId],
   );
-  expect(Number(dispatchRows?.rows[0]?.count ?? -1)).toBe(0);
+  expect(Number(approvedSupplierRows?.rows[0]?.count ?? -1)).toBe(0);
+  const supplierNotifications = await db?.query<{ count: string }>(
+    `SELECT count(*)::text AS count FROM notifications
+      WHERE event_brief_id = $1 AND event_brief_venue_id IS NOT NULL`,
+    [briefId],
+  );
+  expect(Number(supplierNotifications?.rows[0]?.count ?? -1)).toBe(0);
 
   const adminContext = await browser.newContext({ baseURL });
   try {
