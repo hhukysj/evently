@@ -2,16 +2,20 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { CurrentUser } from "./auth-api.js";
 import {
   archiveAdminVenueHall,
+  applyCsvVenueImport,
   applyCventImport,
   createAdminVenue,
   createAdminVenueHall,
   loadVenueGovernance,
+  listCsvVenueImportBatches,
+  previewCsvVenueImport,
   previewCventImport,
   reviewVenueClaim,
   restoreAdminVenueHall,
   updateAdminVenue,
   updateAdminVenueHall,
   updateVenueGovernance,
+  undoCsvVenueImport,
 } from "./venue-governance-api.js";
 import type {
   AdminVenueClaimDto,
@@ -22,7 +26,9 @@ import type {
   AdminVenueOverviewDto,
   AdminVenuePatch,
   CventImportPreviewDto,
+  VenueCsvImportPreviewDto,
 } from "@evently/shared";
+import { venueImportCsvHeaders } from "@evently/shared";
 import { AdminVenueHallEditor } from "./AdminVenueHallEditor.js";
 
 type VenueForm = Pick<
@@ -79,6 +85,10 @@ export function AdminVenueGovernanceScreen({
   const [venues, setVenues] = useState<AdminVenueManagementDto[]>([]);
   const [overview, setOverview] = useState<AdminVenueOverviewDto | null>(null);
   const [preview, setPreview] = useState<CventImportPreviewDto | null>(null);
+  const [csvPreview, setCsvPreview] = useState<VenueCsvImportPreviewDto | null>(null);
+  const [csvBatches, setCsvBatches] = useState<VenueCsvImportPreviewDto[]>([]);
+  const [csvText, setCsvText] = useState("");
+  const [csvFileName, setCsvFileName] = useState("venue-master.csv");
   const [loading, setLoading] = useState(true);
   const [pendingId, setPendingId] = useState("");
   const [error, setError] = useState("");
@@ -106,9 +116,11 @@ export function AdminVenueGovernanceScreen({
     setError("");
     try {
       const data = await loadVenueGovernance();
+      const batches = await listCsvVenueImportBatches();
       setClaims(data.claims);
       setVenues(data.venues);
       setOverview(data.overview);
+      setCsvBatches(batches);
       setGovernanceEdits(
         Object.fromEntries(
           data.venues.map((venue) => [
@@ -136,12 +148,13 @@ export function AdminVenueGovernanceScreen({
     if (user?.role !== "admin") return;
     let active = true;
     void Promise.resolve()
-      .then(loadVenueGovernance)
-      .then((data) => {
+      .then(() => Promise.all([loadVenueGovernance(), listCsvVenueImportBatches()]))
+      .then(([data, batches]) => {
         if (!active) return;
         setClaims(data.claims);
         setVenues(data.venues);
         setOverview(data.overview);
+        setCsvBatches(batches);
         setGovernanceEdits(
           Object.fromEntries(
             data.venues.map((venue) => [
@@ -849,6 +862,151 @@ export function AdminVenueGovernanceScreen({
                 </article>
               );
             })}
+          </section>
+
+          <section aria-labelledby="csv-import-heading">
+            <h2 id="csv-import-heading">38-column CSV bulk import</h2>
+            <p>Upload a VenueIQ master export or paste CSV text. A preview performs no writes.</p>
+            <a
+              href={`data:text/csv;charset=utf-8,%EF%BB%BF${encodeURIComponent(venueImportCsvHeaders.join(","))}`}
+              download="evently-venue-master-template.csv"
+            >
+              Download 38-column template
+            </a>
+            <label>
+              CSV file
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (!file) return;
+                  setCsvFileName(file.name);
+                  void file.text().then(setCsvText).catch(() =>
+                    setError("Unable to read the selected CSV file."),
+                  );
+                }}
+              />
+            </label>
+            <label>
+              CSV text
+              <textarea
+                value={csvText}
+                maxLength={5_242_880}
+                onChange={(event) => setCsvText(event.target.value)}
+              />
+            </label>
+            <div className="button-row">
+              <button
+                type="button"
+                disabled={pendingId !== "" || csvText.trim() === ""}
+                onClick={() => {
+                  setPendingId("csv-preview");
+                  setError("");
+                  setNotice("");
+                  void previewCsvVenueImport(csvFileName, csvText)
+                    .then((result) => {
+                      setCsvPreview(result);
+                      if (result.status === "rejected") {
+                        setError("The CSV was rejected. Review the header and row errors.");
+                      }
+                    })
+                    .catch((reason: unknown) =>
+                      setError(reason instanceof Error ? reason.message : "CSV preview failed."),
+                    )
+                    .finally(() => setPendingId(""));
+                }}
+              >
+                Preview CSV import
+              </button>
+            </div>
+            {csvPreview && (
+              <div>
+                <p>
+                  Valid rows: {csvPreview.validRowCount}; row errors: {csvPreview.rowErrorCount}; manual-edit
+                  conflicts: {csvPreview.manualEditConflictCount}; protected fields:{" "}
+                  {csvPreview.manualEditProtectedFieldCount}
+                </p>
+                {csvPreview.rowErrors.length > 0 && (
+                  <ul>
+                    {csvPreview.rowErrors.map((row) => (
+                      <li key={`${row.rowNumber}-${row.message}`}>
+                        Row {row.rowNumber}: {row.message}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {csvPreview.rows.length > 0 && (
+                  <table>
+                    <thead>
+                      <tr><th>Row</th><th>Venue</th><th>Hall</th><th>Action</th><th>Protected fields</th></tr>
+                    </thead>
+                    <tbody>
+                      {csvPreview.rows.map((row) => (
+                        <tr key={row.rowNumber}>
+                          <td>{row.rowNumber}</td><td>{row.venueName}</td><td>{row.hallKey ?? "—"}</td>
+                          <td>{row.action}</td><td>{row.manualEditProtectedFields.join(", ") || "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+                <button
+                  type="button"
+                  disabled={pendingId !== "" || csvPreview.status !== "previewed" || csvPreview.validRowCount === 0}
+                  onClick={() => {
+                    if (!window.confirm("Apply this validated CSV import transactionally?")) return;
+                    setPendingId("csv-apply");
+                    void applyCsvVenueImport(csvPreview.id)
+                      .then((result) => {
+                        setCsvPreview(result);
+                        setNotice("CSV import applied.");
+                        void reload();
+                      })
+                      .catch((reason: unknown) =>
+                        setError(reason instanceof Error ? reason.message : "CSV import failed."),
+                      )
+                      .finally(() => setPendingId(""));
+                  }}
+                >
+                  Confirm import
+                </button>
+              </div>
+            )}
+            <h3>Recent import batches</h3>
+            {csvBatches.length === 0 ? (
+              <p>No CSV import batches.</p>
+            ) : (
+              <ul>
+                {csvBatches.map((batch) => (
+                  <li key={batch.id}>
+                    {batch.fileName} — {batch.status} — {batch.validRowCount} valid / {batch.rowErrorCount} errors
+                    {batch.status === "applied" && (
+                      <button
+                        type="button"
+                        disabled={pendingId !== ""}
+                        onClick={() => {
+                          if (!window.confirm("Undo this entire CSV import batch? Subsequent manual edits are preserved.")) return;
+                          setPendingId(`csv-undo-${batch.id}`);
+                          void undoCsvVenueImport(batch.id)
+                            .then((result) => {
+                              setNotice("CSV import batch undone.");
+                              setCsvPreview(result);
+                              void reload();
+                            })
+                            .catch((reason: unknown) =>
+                              setError(reason instanceof Error ? reason.message : "CSV undo failed."),
+                            )
+                            .finally(() => setPendingId(""));
+                        }}
+                      >
+                        Undo batch
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           <section aria-labelledby="cvent-import-heading">

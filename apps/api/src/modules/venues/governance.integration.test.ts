@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   venueHallSearchQuerySchema,
   venueSearchQuerySchema,
+  venueImportCsvHeaders,
   type VenueIqCventDataset,
 } from "@evently/shared";
 import * as schema from "../../db/schema.js";
@@ -18,6 +19,7 @@ import {
   users,
   venueClaims,
   venueHalls,
+  venueImportBatches,
   venues,
 } from "../../db/schema.js";
 import {
@@ -38,6 +40,7 @@ let applicationId: string | undefined;
 let profileId: string | undefined;
 let claimId: string | undefined;
 let importRunId: string | undefined;
+let csvBatchId: string | undefined;
 
 describeIntegration("Venue governance PostgreSQL workflow", () => {
   beforeAll(async () => {
@@ -142,6 +145,14 @@ describeIntegration("Venue governance PostgreSQL workflow", () => {
   afterAll(async () => {
     if (client && adminId) {
       const db = drizzle(client, { schema });
+      if (csvBatchId) {
+        await db
+          .delete(adminAuditLogs)
+          .where(eq(adminAuditLogs.venueImportBatchId, csvBatchId));
+        await db
+          .delete(venueImportBatches)
+          .where(eq(venueImportBatches.id, csvBatchId));
+      }
       if (importRunId) {
         await db
           .delete(adminAuditLogs)
@@ -311,6 +322,69 @@ describeIntegration("Venue governance PostgreSQL workflow", () => {
       "delete_venue_hall",
       "restore_venue_hall",
     ]);
+  });
+
+  it("previews, applies, and undoes a 38-column CSV batch", async () => {
+    if (!client || !adminId || !venueId) throw new Error("Fixtures are missing.");
+    const database = drizzle(client, { schema });
+    await database
+      .update(venues)
+      .set({
+        name: "CSV before name",
+        sourceRecord: {
+          manualEdit: {
+            actorUserId: adminId,
+            changedFields: ["name"],
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      })
+      .where(eq(venues.id, venueId));
+    const row = venueImportCsvHeaders.map((header) => {
+      if (header === "Hotel ID") return "987654321";
+      if (header === "Hotel Name") return "CSV imported name";
+      if (header === "City") return "Pune";
+      if (header === "Locality") return "Test fixture";
+      if (header === "Property Category") return "business_hotel";
+      if (header === "Guest Rooms") return "120";
+      if (header === "Max Event Capacity (Pax)") return "500";
+      if (header === "Hall / Space") return "CSV Hall";
+      if (header === "Theatre") return "300";
+      if (header === "Customer Hall Display") return "Visible";
+      return "";
+    });
+    const csv = `${venueImportCsvHeaders.join(",")}\r\n${row.map((value) => `"${value.replace(/"/g, '""')}"`).join(",")}\r\n`;
+    const governance = new PostgresVenueGovernanceRepository(database);
+    const preview = await governance.previewCsvImport(adminId, {
+      fileName: "v7-integration.csv",
+      csvText: csv,
+    });
+    expect(preview).not.toBe("ineligible");
+    if (preview === "ineligible" || preview.status === "rejected") {
+      throw new Error("Expected CSV preview");
+    }
+    csvBatchId = preview.id;
+    expect(preview.validRowCount).toBe(1);
+    expect(preview.manualEditProtectedFieldCount).toBeGreaterThanOrEqual(1);
+    const applied = await governance.applyCsvImport(adminId, preview.id);
+    expect(applied).not.toBe("ineligible");
+    expect(applied).not.toBe("missing");
+    expect(applied).not.toBe("conflict");
+    if (typeof applied !== "object") throw new Error("Expected applied CSV batch");
+    expect(applied.status).toBe("applied");
+    const [afterImport] = await database
+      .select({ name: venues.name, guestRooms: venues.guestRooms })
+      .from(venues)
+      .where(eq(venues.id, venueId));
+    if (!afterImport) throw new Error("Imported venue fixture could not be loaded.");
+    expect(afterImport.name).toBe("CSV before name");
+    expect(afterImport.guestRooms).toBe(120);
+    const undone = await governance.undoCsvImport(adminId, preview.id);
+    expect(undone).not.toBe("ineligible");
+    expect(undone).not.toBe("missing");
+    expect(undone).not.toBe("conflict");
+    if (typeof undone !== "object") throw new Error("Expected undone CSV batch");
+    expect(undone.status).toBe("undone");
   });
 
   it("reviews a claim transactionally and notifies the supplier", async () => {

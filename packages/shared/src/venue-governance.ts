@@ -259,3 +259,100 @@ export type AdminVenueClaimDto = z.infer<typeof adminVenueClaimDtoSchema>;
 export type AdminVenueDto = z.infer<typeof adminVenueDtoSchema>;
 export type VenueGovernanceInput = z.infer<typeof venueGovernanceInputSchema>;
 export type CventImportPreviewDto = z.infer<typeof cventImportPreviewDtoSchema>;
+
+export const venueImportCsvHeaders = [
+  "Hotel ID",
+  "Hotel Name",
+  "City",
+  "Locality",
+  "Property Category",
+  "Guest Rooms",
+  "Room Data Source",
+  "Hotel Data Status",
+  "Max Event Capacity (Pax)",
+  "Indicative Room Rate (INR)",
+  "Breakout Rooms",
+  "Venue Summary",
+  "Hotel Photo URL",
+  "Hall Key",
+  "Hall / Space",
+  "Length (ft)",
+  "Width (ft)",
+  "Height (ft)",
+  "Area (sq ft)",
+  "Theatre",
+  "Classroom",
+  "Banquet",
+  "U-Shape",
+  "Conference",
+  "Boardroom",
+  "Cluster",
+  "Reception",
+  "Floor / Level",
+  "Divisibility / Notes",
+  "Hall Verification Status",
+  "Customer Hall Display",
+  "Hall Photo URL",
+  "Official Hotel Source URL",
+  "Room Inventory Source URL",
+  "Hall Source URL",
+  "Cvent Venue URL",
+  "Cvent Hall URL",
+  "Internal Verification Notes",
+] as const;
+
+export const venueCsvImportPreviewInputSchema = z.strictObject({
+  fileName: z.string().trim().min(1).max(255),
+  csvText: z.string().max(5_242_880),
+});
+
+export const venueCsvImportRowErrorSchema = z.strictObject({
+  rowNumber: z.number().int().positive(),
+  message: z.string().min(1).max(500),
+});
+
+export const venueCsvImportPreviewRowSchema = z.strictObject({
+  rowNumber: z.number().int().positive(),
+  hotelId: z.string().nullable(),
+  venueName: z.string().min(1).max(200),
+  hallKey: z.string().nullable(),
+  action: z.enum(["create_venue", "update_venue", "create_hall", "update_hall"]),
+  manualEditProtectedFields: z.array(z.string().max(80)).max(100),
+});
+
+export const venueCsvImportPreviewDtoSchema = z.strictObject({
+  id: z.uuid(),
+  status: z.enum(["previewed", "applied", "undone", "rejected"]),
+  fileName: z.string().min(1).max(255),
+  fileSha256: z.string().length(64),
+  validRowCount: z.number().int().nonnegative(),
+  rowErrorCount: z.number().int().nonnegative(),
+  manualEditProtectedFieldCount: z.number().int().nonnegative(),
+  manualEditConflictCount: z.number().int().nonnegative(),
+  createdVenueCount: z.number().int().nonnegative(),
+  updatedVenueCount: z.number().int().nonnegative(),
+  createdHallCount: z.number().int().nonnegative(),
+  updatedHallCount: z.number().int().nonnegative(),
+  rows: z.array(venueCsvImportPreviewRowSchema).max(1000),
+  rowErrors: z.array(venueCsvImportRowErrorSchema).max(1000),
+  createdAt: z.iso.datetime(),
+  appliedAt: z.iso.datetime().nullable(),
+  undoneAt: z.iso.datetime().nullable(),
+});
+
+export const venueCsvImportApplyInputSchema = z.strictObject({
+  id: z.uuid(),
+});
+export const venueCsvImportBatchListDtoSchema = z.object({
+  batches: z.array(venueCsvImportPreviewDtoSchema).max(100),
+});
+
+export type VenueCsvImportPreviewInput = z.infer<
+  typeof venueCsvImportPreviewInputSchema
+>;
+export type VenueCsvImportPreviewDto = z.infer<
+  typeof venueCsvImportPreviewDtoSchema
+>;
+export type VenueCsvImportPreviewRow = z.infer<
+  typeof venueCsvImportPreviewRowSchema
+>;

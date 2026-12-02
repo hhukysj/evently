@@ -1022,6 +1022,9 @@ export const venueImportBatches = pgTable(
       table.createdAt,
       table.id,
     ),
+    index("venue_import_batches_applied_created_idx")
+      .on(table.appliedAt, table.createdAt)
+      .where(sql`${table.status} = 'applied'`),
     check(
       "venue_import_batches_sha256_format",
       sql`${table.fileSha256} ~ '^[a-f0-9]{64}$'`,
@@ -1686,6 +1689,13 @@ export const adminAuditLogs = pgTable(
       sql`(
         ${table.action} <> 'hide_service_listing'
         OR (${table.serviceListingReason} IS NOT NULL AND char_length(btrim(${table.serviceListingReason})) BETWEEN 8 AND 500 AND ${table.serviceListingReason} ~ '[^[:space:]]')
+      )`,
+    ),
+    check(
+      "admin_audit_logs_venue_import_identity_check",
+      sql`(
+        ${table.action} NOT IN ('apply_venue_import', 'undo_venue_import')
+        OR ${table.venueImportBatchId} IS NOT NULL
       )`,
     ),
   ],

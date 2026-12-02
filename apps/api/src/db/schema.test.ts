@@ -22,8 +22,28 @@ const eventBriefAdminMigration = readFileSync(
   new URL("../../drizzle/0017_event_brief_admin_register.sql", import.meta.url),
   "utf8",
 );
+const csvImportMigration = readFileSync(
+  new URL("../../drizzle/0018_csv_bulk_import_and_undo.sql", import.meta.url),
+  "utf8",
+);
 
 describe("VenueIQ migration foundation schema", () => {
+  it("hardens V7 CSV batch audit identity and applied-batch history", () => {
+    expect(adminActionEnum.enumValues).toEqual(
+      expect.arrayContaining([
+        "apply_venue_import",
+        "undo_venue_import",
+        "preview_venue_import",
+      ]),
+    );
+    expect(csvImportMigration).toContain(
+      "admin_audit_logs_venue_import_identity_check",
+    );
+    expect(csvImportMigration).toContain(
+      "venue_import_batches_applied_created_idx",
+    );
+  });
+
   it("defines bounded before and after snapshots for batch undo", () => {
     const batch = getTableConfig(venueImportBatches);
     const columns = batch.columns.map((column) => column.name);

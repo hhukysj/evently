@@ -49,6 +49,9 @@ describe("admin venue governance screen", () => {
             }),
           );
         }
+        if (path.endsWith("/csv-import/batches")) {
+          return Promise.resolve(response({ batches: [] }));
+        }
         return Promise.resolve(response({ venues: [] }));
       }),
     );

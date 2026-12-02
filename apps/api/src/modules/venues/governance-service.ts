@@ -6,6 +6,7 @@ import {
   type AdminVenueInput,
   type AdminVenuePatch,
   venueIqCventDatasetSchema,
+  type VenueCsvImportPreviewInput,
   type VenueClaimReviewInput,
   type VenueGovernanceInput,
 } from "@evently/shared";
@@ -92,5 +93,21 @@ export class VenueGovernanceService {
 
   applyCvent(actorId: string, runId: string) {
     return this.repository.applyCventPreview(actorId, runId);
+  }
+
+  previewCsvImport(actorId: string, input: VenueCsvImportPreviewInput) {
+    return this.repository.previewCsvImport(actorId, input);
+  }
+
+  listCsvImportBatches(actorId: string) {
+    return this.repository.listCsvImportBatches(actorId);
+  }
+
+  applyCsvImport(actorId: string, batchId: string) {
+    return this.repository.applyCsvImport(actorId, batchId);
+  }
+
+  undoCsvImport(actorId: string, batchId: string) {
+    return this.repository.undoCsvImport(actorId, batchId);
   }
 }

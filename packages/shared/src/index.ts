@@ -263,6 +263,11 @@ export {
   cventApplyInputSchema,
   cventDiscrepancySchema,
   cventImportPreviewDtoSchema,
+  venueCsvImportPreviewInputSchema,
+  venueCsvImportPreviewDtoSchema,
+  venueCsvImportApplyInputSchema,
+  venueCsvImportBatchListDtoSchema,
+  venueImportCsvHeaders,
   venueClaimReviewInputSchema,
   venueGovernanceInputSchema,
 } from "./venue-governance.js";
@@ -276,6 +281,9 @@ export type {
   AdminVenueClaimDto,
   AdminVenueDto,
   CventImportPreviewDto,
+  VenueCsvImportPreviewInput,
+  VenueCsvImportPreviewDto,
+  VenueCsvImportPreviewRow,
   VenueClaimReviewInput,
   VenueGovernanceInput,
 } from "./venue-governance.js";

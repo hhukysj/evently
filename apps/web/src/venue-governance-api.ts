@@ -9,6 +9,7 @@ import {
   adminVenueClaimDtoSchema,
   adminVenueDtoSchema,
   cventImportPreviewDtoSchema,
+  venueCsvImportPreviewDtoSchema,
   type VenueClaimReviewInput,
   type VenueGovernanceInput,
 } from "@evently/shared";
@@ -222,4 +223,48 @@ export async function applyCventImport(id: string) {
     throw new VenueGovernanceApiError("The Cvent import response was invalid.");
   }
   return cventImportPreviewDtoSchema.parse(data.importRun);
+}
+
+export async function previewCsvVenueImport(fileName: string, csvText: string) {
+  const data = await request("/api/v1/admin/csv-import/preview", {
+    method: "POST",
+    headers: await csrfHeaders(),
+    body: JSON.stringify({ fileName, csvText }),
+  });
+  if (!record(data) || !record(data.preview)) {
+    throw new VenueGovernanceApiError("The CSV preview response was invalid.");
+  }
+  return venueCsvImportPreviewDtoSchema.parse(data.preview);
+}
+
+export async function applyCsvVenueImport(id: string) {
+  const data = await request("/api/v1/admin/csv-import/apply", {
+    method: "POST",
+    headers: await csrfHeaders(),
+    body: JSON.stringify({ id }),
+  });
+  if (!record(data) || !record(data.batch)) {
+    throw new VenueGovernanceApiError("The CSV import response was invalid.");
+  }
+  return venueCsvImportPreviewDtoSchema.parse(data.batch);
+}
+
+export async function undoCsvVenueImport(id: string) {
+  const data = await request(`/api/v1/admin/csv-import/${encodeURIComponent(id)}/undo`, {
+    method: "POST",
+    headers: await csrfHeaders(),
+    body: "{}",
+  });
+  if (!record(data) || !record(data.batch)) {
+    throw new VenueGovernanceApiError("The CSV undo response was invalid.");
+  }
+  return venueCsvImportPreviewDtoSchema.parse(data.batch);
+}
+
+export async function listCsvVenueImportBatches() {
+  const data = await request("/api/v1/admin/csv-import/batches");
+  if (!record(data) || !Array.isArray(data.batches)) {
+    throw new VenueGovernanceApiError("The CSV import batch list was invalid.");
+  }
+  return data.batches.map((batch) => venueCsvImportPreviewDtoSchema.parse(batch));
 }

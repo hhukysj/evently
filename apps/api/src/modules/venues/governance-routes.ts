@@ -6,6 +6,8 @@ import {
   adminVenueManagementQuerySchema,
   adminVenuePatchSchema,
   cventApplyInputSchema,
+  venueCsvImportPreviewInputSchema,
+  venueCsvImportApplyInputSchema,
   venueClaimReviewInputSchema,
   venueGovernanceInputSchema,
 } from "@evently/shared";
@@ -110,6 +112,109 @@ export function createAdminVenueGovernanceRouter(configuration: Configuration) {
       next(error);
     }
   });
+  router.post(
+    "/csv-import/preview",
+    limiter(configuration, "admin-csv-import-preview", 10),
+    csrf,
+    async (request, response, next) => {
+      const input = venueCsvImportPreviewInputSchema.safeParse(request.body);
+      if (!input.success) {
+        sendError(response, 400, "INVALID_CSV_IMPORT", "Provide a valid CSV file name and text.");
+        return;
+      }
+      try {
+        const result = await configuration.service.previewCsvImport(
+          (response.locals.authUser as AuthUser).id,
+          input.data,
+        );
+        if (result === "ineligible") {
+          sendError(response, 403, "ADMIN_ACTION_REJECTED", "Administrator access is required.");
+        } else if (result.status === "rejected") {
+          sendError(response, 400, "INVALID_CSV_IMPORT", "The CSV header or structure is invalid.");
+        } else {
+          response.status(201).json({ data: { preview: result } });
+        }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  router.get(
+    "/csv-import/batches",
+    limiter(configuration, "admin-csv-import-batches", 30),
+    async (_request, response, next) => {
+      try {
+        const result = await configuration.service.listCsvImportBatches(
+          (response.locals.authUser as AuthUser).id,
+        );
+        if (result === "ineligible") {
+          sendError(response, 403, "ADMIN_ACTION_REJECTED", "Administrator access is required.");
+        } else {
+          response.json({ data: { batches: result } });
+        }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  router.post(
+    "/csv-import/apply",
+    limiter(configuration, "admin-csv-import-apply", 5),
+    csrf,
+    async (request, response, next) => {
+      const input = venueCsvImportApplyInputSchema.safeParse(request.body);
+      if (!input.success) {
+        sendError(response, 400, "INVALID_CSV_IMPORT", "Provide a valid preview ID.");
+        return;
+      }
+      try {
+        const result = await configuration.service.applyCsvImport(
+          (response.locals.authUser as AuthUser).id,
+          input.data.id,
+        );
+        if (result === "ineligible") {
+          sendError(response, 403, "ADMIN_ACTION_REJECTED", "Administrator access is required.");
+        } else if (result === "missing") {
+          sendError(response, 404, "CSV_IMPORT_NOT_FOUND", "CSV import batch was not found.");
+        } else if (result === "conflict") {
+          sendError(response, 409, "CSV_IMPORT_CONFLICT", "The CSV import is not in previewed state.");
+        } else {
+          response.json({ data: { batch: result } });
+        }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+  router.post(
+    "/csv-import/:id/undo",
+    limiter(configuration, "admin-csv-import-undo", 5),
+    csrf,
+    async (request, response, next) => {
+      const params = idParams.safeParse(request.params);
+      if (!params.success) {
+        sendError(response, 400, "INVALID_CSV_IMPORT", "Provide a valid batch ID.");
+        return;
+      }
+      try {
+        const result = await configuration.service.undoCsvImport(
+          (response.locals.authUser as AuthUser).id,
+          params.data.id,
+        );
+        if (result === "ineligible") {
+          sendError(response, 403, "ADMIN_ACTION_REJECTED", "Administrator access is required.");
+        } else if (result === "missing") {
+          sendError(response, 404, "CSV_IMPORT_NOT_FOUND", "CSV import batch was not found.");
+        } else if (result === "conflict") {
+          sendError(response, 409, "CSV_IMPORT_CONFLICT", "Only applied imports can be undone.");
+        } else {
+          response.json({ data: { batch: result } });
+        }
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
   router.post(
     "/venue-claims/:id/review",
     limiter(configuration, "admin-venue-claim-review", 20),
