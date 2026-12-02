@@ -1696,6 +1696,7 @@ export const adminAuditLogs = pgTable(
       sql`(
         ${table.action} NOT IN ('apply_venue_import', 'undo_venue_import')
         OR ${table.venueImportBatchId} IS NOT NULL
+        OR ${table.cventImportRunId} IS NOT NULL
       )`,
     ),
   ],

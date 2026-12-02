@@ -134,6 +134,13 @@
       "when": 1796256000000,
       "tag": "0018_csv_bulk_import_and_undo",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796342400000,
+      "tag": "0019_allow_cvent_import_audit",
+      "breakpoints": true
     }
   ]
 }

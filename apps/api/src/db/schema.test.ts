@@ -26,6 +26,10 @@ const csvImportMigration = readFileSync(
   new URL("../../drizzle/0018_csv_bulk_import_and_undo.sql", import.meta.url),
   "utf8",
 );
+const csvCventAuditMigration = readFileSync(
+  new URL("../../drizzle/0019_allow_cvent_import_audit.sql", import.meta.url),
+  "utf8",
+);
 
 describe("VenueIQ migration foundation schema", () => {
   it("hardens V7 CSV batch audit identity and applied-batch history", () => {
@@ -42,6 +46,16 @@ describe("VenueIQ migration foundation schema", () => {
     expect(csvImportMigration).toContain(
       "venue_import_batches_applied_created_idx",
     );
+  });
+
+  it("allows applied CSV and Cvent imports to reference their own audit target", () => {
+    const audit = getTableConfig(adminAuditLogs);
+    const constraint = audit.checks.find(
+      ({ name }) => name === "admin_audit_logs_venue_import_identity_check",
+    );
+    expect(constraint?.value).toBeDefined();
+    expect(csvCventAuditMigration).toContain('"venue_import_batch_id" IS NOT NULL');
+    expect(csvCventAuditMigration).toContain('"cvent_import_run_id" IS NOT NULL');
   });
 
   it("defines bounded before and after snapshots for batch undo", () => {
