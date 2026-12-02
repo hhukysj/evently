@@ -52,6 +52,7 @@ export default defineConfig({
         PORT: "3001",
         TRUST_PROXY_HOPS: "0",
         EVENTLY_TEST_RATE_LIMIT_NAMESPACE: rateLimitNamespace,
+        EVENTLY_E2E_CSRF_RATE_LIMIT: "1000",
         EVENTLY_E2E_LOGIN_RATE_LIMIT: "1000",
       },
     },

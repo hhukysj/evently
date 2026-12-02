@@ -18,8 +18,8 @@ const adminEmail = `${emailPrefix}-admin@example.test`;
 const customerEmail = `${emailPrefix}-customer@example.test`;
 const supplierEmail = `${emailPrefix}-supplier@example.test`;
 const briefTitle = `E2E event brief ${runId}`;
-const briefVenueName = `E2E brief venue ${runId}`;
-const claimVenueName = `E2E claim venue ${runId}`;
+const briefVenueName = `000 E2E brief venue ${runId}`;
+const claimVenueName = `000 E2E claim venue ${runId}`;
 const csvVenueName = `E2E CSV venue ${runId}`;
 const csvHallName = `E2E CSV hall ${runId}`;
 const csvFileName = `venueiq-e2e-${runId}.csv`;
@@ -222,8 +222,11 @@ test("customer submits an event brief for admin handling without supplier dispat
   page,
   browser,
 }) => {
+  if (!briefVenueId) {
+    throw new Error("Event brief venue fixture is missing.");
+  }
   await login(page, customerEmail);
-  await page.goto("/event-briefs");
+  await page.goto(`/event-briefs?venueId=${encodeURIComponent(briefVenueId)}`);
 
   const editor = page.locator("section.event-brief-editor");
   await editor.getByLabel("Brief title", { exact: true }).fill(briefTitle);
@@ -321,9 +324,12 @@ test("approved supplier submits a venue claim that admin approves", async ({
     throw new Error("Supplier venue-claim fixtures are missing.");
   }
   await login(page, supplierEmail);
-  await page.goto("/supplier");
-
-  const venueSelect = page.getByLabel("Published venue", { exact: true });
+  await page.goto(`/supplier?venueId=${encodeURIComponent(supplierVenueId)}`);
+  const venueSelect = page
+    .locator("label")
+    .filter({ hasText: "Published venue" })
+    .locator("select");
+  await expect(venueSelect).toBeVisible();
   await expect(
     venueSelect.locator("option").filter({ hasText: claimVenueName }),
   ).toHaveCount(1);
@@ -405,21 +411,20 @@ test("admin previews, applies, and undoes a 38-column CSV import", async ({
   const csvRow = venueImportCsvHeaders
     .map((header) => `"${(values.get(header) ?? "").replaceAll('"', '""')}"`)
     .join(",");
-  const csvText = `${venueImportCsvHeaders.join(",")}\r\n${csvRow}\r\n`;
+  const csvText = `${venueImportCsvHeaders.join(",")}\n${csvRow}\n`;
 
   await login(page, adminEmail);
   await page.goto("/admin/venues");
   const management = page.getByRole("region", {
     name: "Venue and hall master",
   });
+  const csvTextField = page.locator('textarea[maxlength="5242880"]');
   await page.getByLabel("CSV file", { exact: true }).setInputFiles({
     name: csvFileName,
     mimeType: "text/csv",
     buffer: Buffer.from(csvText),
   });
-  await expect(page.getByLabel("CSV text", { exact: true })).toHaveValue(
-    csvText,
-  );
+  await expect(csvTextField).toHaveValue(csvText);
 
   const previewResponsePromise = page.waitForResponse(
     (response) =>
@@ -472,7 +477,7 @@ test("admin previews, applies, and undoes a 38-column CSV import", async ({
     .filter({ hasText: csvVenueName });
   await expect(importedVenue).toBeVisible();
   await expect(
-    importedVenue.getByText(csvHallName, { exact: true }),
+    importedVenue.locator("summary").filter({ hasText: csvHallName }),
   ).toBeVisible();
   const importedRows = await db?.query<{
     venue_name: string;

@@ -39,6 +39,7 @@ interface AuthRouteConfiguration {
   cookieName: string;
   secureCookies: boolean;
   loginRateLimit?: number;
+  csrfRateLimit?: number;
   rateLimitStoreFactory?: RateLimitStoreFactory;
 }
 
@@ -134,7 +135,7 @@ export function createAuthRouter(configuration: AuthRouteConfiguration) {
 
   router.get(
     "/csrf",
-    authRateLimit(configuration, "csrf", 60),
+    authRateLimit(configuration, "csrf", configuration.csrfRateLimit ?? 60),
     async (request, response, next) => {
       try {
         const currentSession = authSession(request);

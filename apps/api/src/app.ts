@@ -74,6 +74,7 @@ export interface AuthAppConfiguration {
   supplierService?: SupplierService;
   environment: "development" | "test" | "production";
   developmentLoginRateLimit?: number;
+  developmentCsrfRateLimit?: number;
   developmentEmailInbox?: DevelopmentEmailInbox;
   sessionStore: session.Store;
   sessionSecret: string;
@@ -197,6 +198,10 @@ export function createApp(
         ...(authConfiguration.environment === "development" &&
         authConfiguration.developmentLoginRateLimit !== undefined
           ? { loginRateLimit: authConfiguration.developmentLoginRateLimit }
+          : {}),
+        ...(authConfiguration.environment === "development" &&
+        authConfiguration.developmentCsrfRateLimit !== undefined
+          ? { csrfRateLimit: authConfiguration.developmentCsrfRateLimit }
           : {}),
         rateLimitStoreFactory: authConfiguration.rateLimitStoreFactory,
       }),

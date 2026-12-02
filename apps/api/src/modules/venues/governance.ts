@@ -102,7 +102,20 @@ function adminClaimDto(row: {
   reviewNote: string | null;
   createdAt: Date;
 }): AdminVenueClaimDto {
-  return { ...row, createdAt: row.createdAt.toISOString() };
+  return {
+    id: row.id,
+    venueId: row.venueId,
+    venueName: row.venueName,
+    city: row.city,
+    professionalProfileId: row.professionalProfileId,
+    professionalName: row.professionalName,
+    professionalSlug: row.professionalSlug,
+    status: row.status,
+    businessRole: row.businessRole,
+    verificationNote: row.verificationNote,
+    reviewNote: row.reviewNote,
+    createdAt: row.createdAt.toISOString(),
+  };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

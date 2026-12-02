@@ -47,6 +47,22 @@ const developmentLoginRateLimit = (() => {
   }
   return limit;
 })();
+const developmentCsrfRateLimit = (() => {
+  const configuredLimit = process.env.EVENTLY_E2E_CSRF_RATE_LIMIT;
+  if (configuredLimit === undefined) return undefined;
+  if (env.NODE_ENV !== "development") {
+    throw new Error(
+      "EVENTLY_E2E_CSRF_RATE_LIMIT is only allowed in development.",
+    );
+  }
+  const limit = Number(configuredLimit);
+  if (!Number.isSafeInteger(limit) || limit < 10 || limit > 1000) {
+    throw new Error(
+      "EVENTLY_E2E_CSRF_RATE_LIMIT must be an integer from 10 to 1000.",
+    );
+  }
+  return limit;
+})();
 const testRateLimitNamespace =
   env.NODE_ENV === "development"
     ? env.EVENTLY_TEST_RATE_LIMIT_NAMESPACE
@@ -72,6 +88,9 @@ const app = createApp(pool, {
   ...(developmentLoginRateLimit === undefined
     ? {}
     : { developmentLoginRateLimit }),
+  ...(developmentCsrfRateLimit === undefined
+    ? {}
+    : { developmentCsrfRateLimit }),
   ...(developmentEmailDelivery
     ? { developmentEmailInbox: developmentEmailDelivery }
     : {}),
