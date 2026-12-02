@@ -62,4 +62,34 @@ describe("SupplierService", () => {
       service.listBriefs("professional-id", { page: 1, pageSize: 10 }),
     ).rejects.toThrow();
   });
+
+  it("rejects supplier public profile projections containing owner contact or provenance", async () => {
+    const listPublicProfiles = vi.fn().mockResolvedValue({
+      total: 1,
+      items: [
+        {
+          profile: {
+            displayName: "Public supplier",
+            slug: "public-supplier",
+            headline: null,
+            bio: null,
+            city: "Pune",
+            region: null,
+            country: "India",
+            status: "published",
+            isSample: false,
+            gallery: [],
+            promotions: [],
+            email: "private@example.test",
+            sourceKey: "internal-import",
+          },
+          listings: [],
+        },
+      ],
+    });
+    const service = new SupplierService({
+      listPublicProfiles,
+    } as unknown as PostgresSupplierRepository);
+    await expect(service.listPublicProfiles(1, 20)).rejects.toThrow();
+  });
 });

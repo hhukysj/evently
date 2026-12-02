@@ -12,6 +12,7 @@ import {
   venueGovernanceInputSchema,
 } from "@evently/shared";
 import { Router, type Request, type Response } from "express";
+import express from "express";
 import { rateLimit, type Store } from "express-rate-limit";
 import type { ApiErrorResponse } from "@evently/shared";
 import {
@@ -116,10 +117,27 @@ export function createAdminVenueGovernanceRouter(configuration: Configuration) {
     "/csv-import/preview",
     limiter(configuration, "admin-csv-import-preview", 10),
     csrf,
+    (request, response, next) => {
+      if (!request.is("application/json")) {
+        sendError(
+          response,
+          415,
+          "UNSUPPORTED_MEDIA_TYPE",
+          "CSV preview requires an application/json request.",
+        );
+        return;
+      }
+      express.json({ limit: "6mb" })(request, response, next);
+    },
     async (request, response, next) => {
       const input = venueCsvImportPreviewInputSchema.safeParse(request.body);
       if (!input.success) {
-        sendError(response, 400, "INVALID_CSV_IMPORT", "Provide a valid CSV file name and text.");
+        sendError(
+          response,
+          400,
+          "INVALID_CSV_IMPORT",
+          "Provide a valid CSV file name and text.",
+        );
         return;
       }
       try {
@@ -128,9 +146,19 @@ export function createAdminVenueGovernanceRouter(configuration: Configuration) {
           input.data,
         );
         if (result === "ineligible") {
-          sendError(response, 403, "ADMIN_ACTION_REJECTED", "Administrator access is required.");
+          sendError(
+            response,
+            403,
+            "ADMIN_ACTION_REJECTED",
+            "Administrator access is required.",
+          );
         } else if (result.status === "rejected") {
-          sendError(response, 400, "INVALID_CSV_IMPORT", "The CSV header or structure is invalid.");
+          sendError(
+            response,
+            400,
+            "INVALID_CSV_IMPORT",
+            "The CSV header or structure is invalid.",
+          );
         } else {
           response.status(201).json({ data: { preview: result } });
         }
@@ -148,7 +176,12 @@ export function createAdminVenueGovernanceRouter(configuration: Configuration) {
           (response.locals.authUser as AuthUser).id,
         );
         if (result === "ineligible") {
-          sendError(response, 403, "ADMIN_ACTION_REJECTED", "Administrator access is required.");
+          sendError(
+            response,
+            403,
+            "ADMIN_ACTION_REJECTED",
+            "Administrator access is required.",
+          );
         } else {
           response.json({ data: { batches: result } });
         }
@@ -164,7 +197,12 @@ export function createAdminVenueGovernanceRouter(configuration: Configuration) {
     async (request, response, next) => {
       const input = venueCsvImportApplyInputSchema.safeParse(request.body);
       if (!input.success) {
-        sendError(response, 400, "INVALID_CSV_IMPORT", "Provide a valid preview ID.");
+        sendError(
+          response,
+          400,
+          "INVALID_CSV_IMPORT",
+          "Provide a valid preview ID.",
+        );
         return;
       }
       try {
@@ -173,11 +211,26 @@ export function createAdminVenueGovernanceRouter(configuration: Configuration) {
           input.data.id,
         );
         if (result === "ineligible") {
-          sendError(response, 403, "ADMIN_ACTION_REJECTED", "Administrator access is required.");
+          sendError(
+            response,
+            403,
+            "ADMIN_ACTION_REJECTED",
+            "Administrator access is required.",
+          );
         } else if (result === "missing") {
-          sendError(response, 404, "CSV_IMPORT_NOT_FOUND", "CSV import batch was not found.");
+          sendError(
+            response,
+            404,
+            "CSV_IMPORT_NOT_FOUND",
+            "CSV import batch was not found.",
+          );
         } else if (result === "conflict") {
-          sendError(response, 409, "CSV_IMPORT_CONFLICT", "The CSV import is not in previewed state.");
+          sendError(
+            response,
+            409,
+            "CSV_IMPORT_CONFLICT",
+            "The CSV import is not in previewed state.",
+          );
         } else {
           response.json({ data: { batch: result } });
         }
@@ -193,7 +246,12 @@ export function createAdminVenueGovernanceRouter(configuration: Configuration) {
     async (request, response, next) => {
       const params = idParams.safeParse(request.params);
       if (!params.success) {
-        sendError(response, 400, "INVALID_CSV_IMPORT", "Provide a valid batch ID.");
+        sendError(
+          response,
+          400,
+          "INVALID_CSV_IMPORT",
+          "Provide a valid batch ID.",
+        );
         return;
       }
       try {
@@ -202,11 +260,26 @@ export function createAdminVenueGovernanceRouter(configuration: Configuration) {
           params.data.id,
         );
         if (result === "ineligible") {
-          sendError(response, 403, "ADMIN_ACTION_REJECTED", "Administrator access is required.");
+          sendError(
+            response,
+            403,
+            "ADMIN_ACTION_REJECTED",
+            "Administrator access is required.",
+          );
         } else if (result === "missing") {
-          sendError(response, 404, "CSV_IMPORT_NOT_FOUND", "CSV import batch was not found.");
+          sendError(
+            response,
+            404,
+            "CSV_IMPORT_NOT_FOUND",
+            "CSV import batch was not found.",
+          );
         } else if (result === "conflict") {
-          sendError(response, 409, "CSV_IMPORT_CONFLICT", "Only applied imports can be undone.");
+          sendError(
+            response,
+            409,
+            "CSV_IMPORT_CONFLICT",
+            "Only applied imports can be undone.",
+          );
         } else {
           response.json({ data: { batch: result } });
         }

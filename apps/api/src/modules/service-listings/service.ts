@@ -6,6 +6,10 @@ import type {
   ServiceListingPatch,
 } from "@evently/shared";
 import {
+  publicServiceListingDetailDtoSchema,
+  publicServiceListingDtoSchema,
+} from "@evently/shared";
+import {
   type ListingMutationResult,
   PostgresServiceListingRepository,
 } from "./repository.js";
@@ -80,10 +84,18 @@ export class ServiceListingService {
   }
 
   listPublic(query: PublicServiceListingQuery) {
-    return this.listings.listPublic(query);
+    return this.listings.listPublic(query).then((result) => ({
+      ...result,
+      listings: result.listings.map((listing) =>
+        publicServiceListingDtoSchema.parse(listing),
+      ),
+    }));
   }
 
-  findPublic(listingId: string) {
-    return this.listings.findPublic(listingId);
+  async findPublic(listingId: string) {
+    const listing = await this.listings.findPublic(listingId);
+    return listing
+      ? publicServiceListingDetailDtoSchema.parse(listing)
+      : undefined;
   }
 }

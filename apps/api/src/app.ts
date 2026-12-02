@@ -126,7 +126,16 @@ export function createApp(
     response.locals.requestId = randomUUID();
     next();
   });
-  app.use(express.json({ limit: "32kb" }));
+  app.use((request, response, next) => {
+    if (
+      request.method === "POST" &&
+      request.path === "/api/v1/admin/csv-import/preview"
+    ) {
+      next();
+      return;
+    }
+    express.json({ limit: "32kb" })(request, response, next);
+  });
   app.use(
     express.urlencoded({ extended: false, limit: "32kb", parameterLimit: 100 }),
   );

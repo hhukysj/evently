@@ -250,11 +250,14 @@ export async function applyCsvVenueImport(id: string) {
 }
 
 export async function undoCsvVenueImport(id: string) {
-  const data = await request(`/api/v1/admin/csv-import/${encodeURIComponent(id)}/undo`, {
-    method: "POST",
-    headers: await csrfHeaders(),
-    body: "{}",
-  });
+  const data = await request(
+    `/api/v1/admin/csv-import/${encodeURIComponent(id)}/undo`,
+    {
+      method: "POST",
+      headers: await csrfHeaders(),
+      body: "{}",
+    },
+  );
   if (!record(data) || !record(data.batch)) {
     throw new VenueGovernanceApiError("The CSV undo response was invalid.");
   }
@@ -266,5 +269,7 @@ export async function listCsvVenueImportBatches() {
   if (!record(data) || !Array.isArray(data.batches)) {
     throw new VenueGovernanceApiError("The CSV import batch list was invalid.");
   }
-  return data.batches.map((batch) => venueCsvImportPreviewDtoSchema.parse(batch));
+  return data.batches.map((batch) =>
+    venueCsvImportPreviewDtoSchema.parse(batch),
+  );
 }

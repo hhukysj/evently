@@ -18,10 +18,28 @@ const admin: AuthUser = {
   emailVerifiedAt: new Date("2026-10-20T08:00:00.000Z"),
   createdAt: new Date("2026-10-20T08:00:00.000Z"),
 };
+const professional: AuthUser = {
+  ...admin,
+  id: "a1bda56c-ced7-4974-8668-50a6b22f40dd",
+  email: "professional@example.test",
+  role: "professional",
+};
 
-function testApp(service: VenueGovernanceService) {
+function testApp(
+  service: VenueGovernanceService,
+  role: "admin" | "professional" = "admin",
+) {
   const app = express();
-  app.use(express.json());
+  app.use((req, res, next) => {
+    if (
+      req.method === "POST" &&
+      req.path === "/api/v1/admin/csv-import/preview"
+    ) {
+      next();
+      return;
+    }
+    express.json()(req, res, next);
+  });
   app.use(
     session({
       secret: "venue-governance-route-test-secret-at-least-32-characters",
@@ -32,15 +50,16 @@ function testApp(service: VenueGovernanceService) {
   app.use((req, response, next) => {
     response.locals.requestId = "78fc8701-e636-4dc9-aac8-54bcc986ed19";
     if (req.get("x-test-user")) {
-      authSession(req).userId = admin.id;
+      authSession(req).userId = req.get("x-test-user")!;
       authSession(req).authVersion = 0;
       authSession(req).csrfToken = "csrf-test";
     }
     next();
   });
+  const activeUser = role === "admin" ? admin : professional;
   const authService = {
     findActiveUser: vi.fn(async (id: string) =>
-      id === admin.id ? admin : undefined,
+      id === activeUser.id ? activeUser : undefined,
     ),
   } as unknown as AuthService;
   app.use(
@@ -194,5 +213,53 @@ describe("admin venue governance routes", () => {
     expect(archived.status).toBe(200);
     expect(archived.body.data.hall).toEqual(archivedHall);
     expect(archiveVenueHall).toHaveBeenCalledWith(admin.id, hallId);
+  });
+
+  it("protects CSV import preview with admin authorization and CSRF", async () => {
+    const previewCsvImport = vi.fn().mockResolvedValue({
+      id: "f2d6a75d-5ac2-45e2-bcec-3dca23dc7447",
+      status: "previewed",
+    });
+    const service = { previewCsvImport } as unknown as VenueGovernanceService;
+    const app = testApp(service);
+    const professionalApp = testApp(service, "professional");
+    const body = { fileName: "venues.csv", csvText: "header,row" };
+
+    const anonymous = await request(app)
+      .post("/api/v1/admin/csv-import/preview")
+      .send(body);
+    const forbidden = await request(professionalApp)
+      .post("/api/v1/admin/csv-import/preview")
+      .set({ ...csrfHeaders, "x-test-user": professional.id })
+      .send(body);
+    const missingCsrf = await request(app)
+      .post("/api/v1/admin/csv-import/preview")
+      .set({ "x-test-user": admin.id })
+      .send(body);
+
+    expect(anonymous.status).toBe(401);
+    expect(forbidden.status).toBe(403);
+    expect(missingCsrf.status).toBe(403);
+    expect(previewCsvImport).not.toHaveBeenCalled();
+  });
+
+  it("accepts CSV preview payloads above the default JSON body limit", async () => {
+    const previewCsvImport = vi.fn().mockResolvedValue({
+      id: "f2d6a75d-5ac2-45e2-bcec-3dca23dc7447",
+      status: "previewed",
+    });
+    const app = testApp({
+      previewCsvImport,
+    } as unknown as VenueGovernanceService);
+    const response = await request(app)
+      .post("/api/v1/admin/csv-import/preview")
+      .set(csrfHeaders)
+      .send({ fileName: "venues.csv", csvText: "x".repeat(40_000) });
+
+    expect(response.status).toBe(201);
+    expect(previewCsvImport).toHaveBeenCalledWith(
+      admin.id,
+      expect.objectContaining({ csvText: "x".repeat(40_000) }),
+    );
   });
 });

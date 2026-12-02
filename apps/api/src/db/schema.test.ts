@@ -54,8 +54,12 @@ describe("VenueIQ migration foundation schema", () => {
       ({ name }) => name === "admin_audit_logs_venue_import_identity_check",
     );
     expect(constraint?.value).toBeDefined();
-    expect(csvCventAuditMigration).toContain('"venue_import_batch_id" IS NOT NULL');
-    expect(csvCventAuditMigration).toContain('"cvent_import_run_id" IS NOT NULL');
+    expect(csvCventAuditMigration).toContain(
+      '"venue_import_batch_id" IS NOT NULL',
+    );
+    expect(csvCventAuditMigration).toContain(
+      '"cvent_import_run_id" IS NOT NULL',
+    );
   });
 
   it("defines bounded before and after snapshots for batch undo", () => {

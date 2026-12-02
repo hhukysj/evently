@@ -316,7 +316,12 @@ export const venueCsvImportPreviewRowSchema = z.strictObject({
   hotelId: z.string().nullable(),
   venueName: z.string().min(1).max(200),
   hallKey: z.string().nullable(),
-  action: z.enum(["create_venue", "update_venue", "create_hall", "update_hall"]),
+  action: z.enum([
+    "create_venue",
+    "update_venue",
+    "create_hall",
+    "update_hall",
+  ]),
   manualEditProtectedFields: z.array(z.string().max(80)).max(100),
 });
 

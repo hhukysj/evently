@@ -213,11 +213,7 @@ describe("supplier portal and public supplier screens", () => {
               2,
               2,
             )
-          : venueListResponse(
-              [venueCard(venueId, "North Hall", "Pune")],
-              1,
-              2,
-            );
+          : venueListResponse([venueCard(venueId, "North Hall", "Pune")], 1, 2);
       }
       if (url?.pathname === "/api/v1/providers/me/venues")
         return jsonResponse({ data: { venues: [] } });

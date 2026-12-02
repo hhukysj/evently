@@ -9,6 +9,12 @@ import type {
   VenueHallSearchQuery,
   VenueSearchQuery,
 } from "@evently/shared";
+import {
+  publicHallListResponseSchema,
+  publicVenueCompareResponseSchema,
+  publicVenueDetailSchema,
+  publicVenueListResponseSchema,
+} from "@evently/shared";
 import type { PostgresVenueRepository, PublicVenueRow } from "./repository.js";
 
 type VenueDetailRow = NonNullable<
@@ -113,19 +119,19 @@ export class VenueService {
 
   async list(query: VenueSearchQuery): Promise<PublicVenueListResponse> {
     const result = await this.repository.listPublic(query);
-    return {
+    return publicVenueListResponseSchema.parse({
       items: result.items.map(cardDto),
       total: result.total,
       page: result.page,
       pageSize: result.pageSize,
       totalPages: result.totalPages,
       stats: result.stats,
-    };
+    });
   }
 
   async find(id: string): Promise<PublicVenueDetail | undefined> {
     const venue = await this.repository.findPublic(id);
-    return venue ? detailDto(venue) : undefined;
+    return venue ? publicVenueDetailSchema.parse(detailDto(venue)) : undefined;
   }
 
   async cities(): Promise<PublicVenueCitiesResponse> {
@@ -137,12 +143,14 @@ export class VenueService {
   ): Promise<PublicVenueCompareResponse | undefined> {
     const venues = await this.repository.compare(query.ids);
     if (venues.length !== query.ids.length) return undefined;
-    return { items: venues.map((venue) => detailDto(venue)) };
+    return publicVenueCompareResponseSchema.parse({
+      items: venues.map((venue) => detailDto(venue)),
+    });
   }
 
   async halls(query: VenueHallSearchQuery): Promise<PublicHallListResponse> {
     const result = await this.repository.listHalls(query);
-    return {
+    return publicHallListResponseSchema.parse({
       items: result.items.map((row) => ({
         ...hallDto(row),
         venue: { id: row.venueId, name: row.venueName, city: row.venueCity },
@@ -151,6 +159,6 @@ export class VenueService {
       page: result.page,
       pageSize: result.pageSize,
       totalPages: result.totalPages,
-    };
+    });
   }
 }

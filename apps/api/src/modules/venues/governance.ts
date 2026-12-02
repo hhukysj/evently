@@ -237,7 +237,8 @@ type CsvPlanOperation =
 
 function optionalInt(value: string, label: string): number | null | undefined {
   if (!value) return null;
-  if (!/^\d+$/.test(value)) throw new Error(`${label} must be a non-negative integer.`);
+  if (!/^\d+$/.test(value))
+    throw new Error(`${label} must be a non-negative integer.`);
   const parsed = Number(value);
   if (!Number.isSafeInteger(parsed) || parsed > 100_000) {
     throw new Error(`${label} is outside the allowed range.`);
@@ -245,15 +246,23 @@ function optionalInt(value: string, label: string): number | null | undefined {
   return parsed;
 }
 
-function optionalNonnegativeNumber(value: string, label: string): number | null | undefined {
+function optionalNonnegativeNumber(
+  value: string,
+  label: string,
+): number | null | undefined {
   if (!value) return null;
-  if (!/^(?:\d+|\d*\.\d+)$/.test(value)) throw new Error(`${label} must be non-negative.`);
+  if (!/^(?:\d+|\d*\.\d+)$/.test(value))
+    throw new Error(`${label} must be non-negative.`);
   const parsed = Number(value);
-  if (!Number.isFinite(parsed) || parsed > 10_000_000) throw new Error(`${label} is outside the allowed range.`);
+  if (!Number.isFinite(parsed) || parsed > 10_000_000)
+    throw new Error(`${label} is outside the allowed range.`);
   return parsed;
 }
 
-function optionalBool(value: string, label: string): boolean | null | undefined {
+function optionalBool(
+  value: string,
+  label: string,
+): boolean | null | undefined {
   if (!value) return null;
   const normalized = value.toLowerCase();
   if (normalized === "yes" || normalized === "true") return true;
@@ -272,23 +281,41 @@ function httpsOptional(value: string, label: string): string | null {
 }
 
 function csvVenueValues(row: CsvImportRow): Record<string, unknown> {
-  const categoryMap: Record<string, "five_star" | "four_star" | "business_hotel" | "resort"> = {
+  const categoryMap: Record<
+    string,
+    "five_star" | "four_star" | "business_hotel" | "resort"
+  > = {
     "5 Star": "five_star",
     "4 Star": "four_star",
     "Business Hotel": "business_hotel",
     Resort: "resort",
   };
   const categoryRaw = row["Property Category"];
-  const category = categoryMap[categoryRaw] ?? (["five_star", "four_star", "business_hotel", "resort"].includes(categoryRaw) ? categoryRaw : undefined);
+  const category =
+    categoryMap[categoryRaw] ??
+    (["five_star", "four_star", "business_hotel", "resort"].includes(
+      categoryRaw,
+    )
+      ? categoryRaw
+      : undefined);
   if (!category) throw new Error("Property Category is invalid.");
-  const roomSourceMap: Record<string, "hotel" | "cvent" | "manual" | "adjacent" | "unverified"> = {
+  const roomSourceMap: Record<
+    string,
+    "hotel" | "cvent" | "manual" | "adjacent" | "unverified"
+  > = {
     Hotel: "hotel",
     Cvent: "cvent",
     Manual: "manual",
     Adjacent: "adjacent",
     Unverified: "unverified",
   };
-  const roomSource = roomSourceMap[row["Room Data Source"]] || (["hotel", "cvent", "manual", "adjacent", "unverified"].includes(row["Room Data Source"]) ? row["Room Data Source"] : "unverified");
+  const roomSource =
+    roomSourceMap[row["Room Data Source"]] ||
+    (["hotel", "cvent", "manual", "adjacent", "unverified"].includes(
+      row["Room Data Source"],
+    )
+      ? row["Room Data Source"]
+      : "unverified");
   return {
     name: row["Hotel Name"],
     city: row["City"],
@@ -296,14 +323,31 @@ function csvVenueValues(row: CsvImportRow): Record<string, unknown> {
     category,
     guestRooms: optionalInt(row["Guest Rooms"], "Guest Rooms"),
     roomDataSource: roomSource,
-    maxEventCapacity: optionalInt(row["Max Event Capacity (Pax)"], "Max Event Capacity (Pax)") ?? 0,
-    indicativeRateInr: optionalInt(row["Indicative Room Rate (INR)"], "Indicative Room Rate (INR)"),
+    maxEventCapacity:
+      optionalInt(
+        row["Max Event Capacity (Pax)"],
+        "Max Event Capacity (Pax)",
+      ) ?? 0,
+    indicativeRateInr: optionalInt(
+      row["Indicative Room Rate (INR)"],
+      "Indicative Room Rate (INR)",
+    ),
     hasBreakoutRooms: optionalBool(row["Breakout Rooms"], "Breakout Rooms"),
-    venueSummary: row["Venue Summary"] === "[CLEAR]" ? null : row["Venue Summary"] || null,
+    venueSummary:
+      row["Venue Summary"] === "[CLEAR]" ? null : row["Venue Summary"] || null,
     photoUrl: httpsOptional(row["Hotel Photo URL"], "Hotel Photo URL"),
-    sourceStatusLabel: row["Hotel Data Status"] === "[CLEAR]" ? null : row["Hotel Data Status"] || null,
-    sourceUrl: httpsOptional(row["Official Hotel Source URL"], "Official Hotel Source URL"),
-    roomsSourceUrl: httpsOptional(row["Room Inventory Source URL"], "Room Inventory Source URL"),
+    sourceStatusLabel:
+      row["Hotel Data Status"] === "[CLEAR]"
+        ? null
+        : row["Hotel Data Status"] || null,
+    sourceUrl: httpsOptional(
+      row["Official Hotel Source URL"],
+      "Official Hotel Source URL",
+    ),
+    roomsSourceUrl: httpsOptional(
+      row["Room Inventory Source URL"],
+      "Room Inventory Source URL",
+    ),
     cventUrl: httpsOptional(row["Cvent Venue URL"], "Cvent Venue URL"),
   };
 }
@@ -312,8 +356,18 @@ function csvHallValues(row: CsvImportRow): Record<string, unknown> | null {
   const hallName = row["Hall / Space"];
   const hallKey = row["Hall Key"];
   if (!hallName && !hallKey) return null;
-  if (!hallName) throw new Error("Hall / Space is required when Hall Key or hall data is present.");
-  const verificationMap: Record<string, "official_chart" | "official_schedule_pending" | "cvent_secondary" | "cvent_provisional" | "manual"> = {
+  if (!hallName)
+    throw new Error(
+      "Hall / Space is required when Hall Key or hall data is present.",
+    );
+  const verificationMap: Record<
+    string,
+    | "official_chart"
+    | "official_schedule_pending"
+    | "cvent_secondary"
+    | "cvent_provisional"
+    | "manual"
+  > = {
     "Official chart": "official_chart",
     "Official schedule pending": "official_schedule_pending",
     "Cvent secondary": "cvent_secondary",
@@ -322,9 +376,19 @@ function csvHallValues(row: CsvImportRow): Record<string, unknown> | null {
   };
   const verificationRaw = row["Hall Verification Status"];
   const verificationKind = verificationRaw
-    ? verificationMap[verificationRaw] ?? (["official_chart", "official_schedule_pending", "cvent_secondary", "cvent_provisional", "manual"].includes(verificationRaw) ? verificationRaw : undefined)
+    ? (verificationMap[verificationRaw] ??
+      ([
+        "official_chart",
+        "official_schedule_pending",
+        "cvent_secondary",
+        "cvent_provisional",
+        "manual",
+      ].includes(verificationRaw)
+        ? verificationRaw
+        : undefined))
     : undefined;
-  if (verificationRaw && !verificationKind) throw new Error("Hall Verification Status is invalid.");
+  if (verificationRaw && !verificationKind)
+    throw new Error("Hall Verification Status is invalid.");
   return {
     hallKey,
     name: hallName,
@@ -332,21 +396,52 @@ function csvHallValues(row: CsvImportRow): Record<string, unknown> | null {
     widthFt: optionalNonnegativeNumber(row["Width (ft)"], "Width (ft)"),
     heightFt: optionalNonnegativeNumber(row["Height (ft)"], "Height (ft)"),
     areaSqFt: optionalNonnegativeNumber(row["Area (sq ft)"], "Area (sq ft)"),
-    theatre: optionalInt(row["Theatre"], "Theatre") === 0 ? null : optionalInt(row["Theatre"], "Theatre"),
-    classroom: optionalInt(row["Classroom"], "Classroom") === 0 ? null : optionalInt(row["Classroom"], "Classroom"),
-    banquet: optionalInt(row["Banquet"], "Banquet") === 0 ? null : optionalInt(row["Banquet"], "Banquet"),
-    ushape: optionalInt(row["U-Shape"], "U-Shape") === 0 ? null : optionalInt(row["U-Shape"], "U-Shape"),
-    conference: optionalInt(row["Conference"], "Conference") === 0 ? null : optionalInt(row["Conference"], "Conference"),
-    boardroom: optionalInt(row["Boardroom"], "Boardroom") === 0 ? null : optionalInt(row["Boardroom"], "Boardroom"),
-    cluster: optionalInt(row["Cluster"], "Cluster") === 0 ? null : optionalInt(row["Cluster"], "Cluster"),
-    reception: optionalInt(row["Reception"], "Reception") === 0 ? null : optionalInt(row["Reception"], "Reception"),
-    level: row["Floor / Level"] === "[CLEAR]" ? null : row["Floor / Level"] || null,
-    divisibilityNote: row["Divisibility / Notes"] === "[CLEAR]" ? null : row["Divisibility / Notes"] || null,
+    theatre:
+      optionalInt(row["Theatre"], "Theatre") === 0
+        ? null
+        : optionalInt(row["Theatre"], "Theatre"),
+    classroom:
+      optionalInt(row["Classroom"], "Classroom") === 0
+        ? null
+        : optionalInt(row["Classroom"], "Classroom"),
+    banquet:
+      optionalInt(row["Banquet"], "Banquet") === 0
+        ? null
+        : optionalInt(row["Banquet"], "Banquet"),
+    ushape:
+      optionalInt(row["U-Shape"], "U-Shape") === 0
+        ? null
+        : optionalInt(row["U-Shape"], "U-Shape"),
+    conference:
+      optionalInt(row["Conference"], "Conference") === 0
+        ? null
+        : optionalInt(row["Conference"], "Conference"),
+    boardroom:
+      optionalInt(row["Boardroom"], "Boardroom") === 0
+        ? null
+        : optionalInt(row["Boardroom"], "Boardroom"),
+    cluster:
+      optionalInt(row["Cluster"], "Cluster") === 0
+        ? null
+        : optionalInt(row["Cluster"], "Cluster"),
+    reception:
+      optionalInt(row["Reception"], "Reception") === 0
+        ? null
+        : optionalInt(row["Reception"], "Reception"),
+    level:
+      row["Floor / Level"] === "[CLEAR]" ? null : row["Floor / Level"] || null,
+    divisibilityNote:
+      row["Divisibility / Notes"] === "[CLEAR]"
+        ? null
+        : row["Divisibility / Notes"] || null,
     verificationKind: verificationKind ?? null,
     photoUrl: httpsOptional(row["Hall Photo URL"], "Hall Photo URL"),
     hallSourceUrl: httpsOptional(row["Hall Source URL"], "Hall Source URL"),
     cventCrosscheckUrl: httpsOptional(row["Cvent Hall URL"], "Cvent Hall URL"),
-    dataQualityNote: row["Internal Verification Notes"] === "[CLEAR]" ? null : row["Internal Verification Notes"] || null,
+    dataQualityNote:
+      row["Internal Verification Notes"] === "[CLEAR]"
+        ? null
+        : row["Internal Verification Notes"] || null,
   };
 }
 
@@ -1138,30 +1233,39 @@ export class PostgresVenueGovernanceRepository {
       const [admin] = await tx
         .select({ id: users.id })
         .from(users)
-        .where(and(eq(users.id, actorId), eq(users.role, "admin"), eq(users.status, "active")))
+        .where(
+          and(
+            eq(users.id, actorId),
+            eq(users.role, "admin"),
+            eq(users.status, "active"),
+          ),
+        )
         .for("update");
       if (!admin) return "ineligible";
       const parsed = parseVenueCsv(input.csvText);
       if (parsed.type === "error") {
         const now = new Date();
         const hash = createHash("sha256").update(input.csvText).digest("hex");
-        const [batch] = await tx.insert(venueImportBatches).values({
-          adminUserId: actorId,
-          fileName: input.fileName,
-          fileSha256: hash,
-          format: "csv",
-          status: "rejected",
-          summary: {
-            validRowCount: 0,
-            rowErrorCount: 1,
-            manualEditProtectedFieldCount: 0,
-            manualEditConflictCount: 0,
-            rows: [],
-            rowErrors: [{ rowNumber: 1, message: parsed.message }],
-            operations: [],
-          },
-          createdAt: now,
-        }).returning();
+        const [batch] = await tx
+          .insert(venueImportBatches)
+          .values({
+            adminUserId: actorId,
+            fileName: input.fileName,
+            fileSha256: hash,
+            format: "csv",
+            status: "rejected",
+            summary: {
+              validRowCount: 0,
+              rowErrorCount: 1,
+              manualEditProtectedFieldCount: 0,
+              manualEditConflictCount: 0,
+              rows: [],
+              rowErrors: [{ rowNumber: 1, message: parsed.message }],
+              operations: [],
+            },
+            createdAt: now,
+          })
+          .returning();
         if (!batch) throw new Error("Rejected CSV batch could not be created.");
         await tx.insert(adminAuditLogs).values({
           actorUserId: actorId,
@@ -1185,53 +1289,92 @@ export class PostgresVenueGovernanceRepository {
       for (const csvRow of parsed.rows) {
         const values = csvRow.values;
         try {
-          if (!values["Hotel Name"] || !values["City"]) throw new Error("Hotel Name and City are required.");
+          if (!values["Hotel Name"] || !values["City"])
+            throw new Error("Hotel Name and City are required.");
           const venueValues = csvVenueValues(values);
           const hallValues = csvHallValues(values);
           const legacyRaw = values["Hotel ID"];
           const legacyId = legacyRaw ? Number(legacyRaw) : null;
-          if (legacyRaw && (!Number.isSafeInteger(legacyId) || !legacyRaw.match(/^\d+$/) || (legacyId ?? 0) <= 0)) {
+          if (
+            legacyRaw &&
+            (!Number.isSafeInteger(legacyId) ||
+              !legacyRaw.match(/^\d+$/) ||
+              (legacyId ?? 0) <= 0)
+          ) {
             throw new Error("Hotel ID must be a positive integer or blank.");
           }
 
           let venueId: string | null = null;
           let protectedVenueFields: string[] = [];
           if (legacyId !== null) {
-            const [existing] = await tx.select().from(venues).where(eq(venues.legacyVenueIqId, legacyId)).limit(1);
-            if (!existing) throw new Error(`Hotel ID ${legacyId} does not match an existing venue.`);
+            const [existing] = await tx
+              .select()
+              .from(venues)
+              .where(eq(venues.legacyVenueIqId, legacyId))
+              .limit(1);
+            if (!existing)
+              throw new Error(
+                `Hotel ID ${legacyId} does not match an existing venue.`,
+              );
             venueId = existing.id;
-            const sourceRecord = isRecord(existing.sourceRecord) ? existing.sourceRecord : {};
-            const manualEdit = isRecord(sourceRecord.manualEdit) ? sourceRecord.manualEdit : null;
+            const sourceRecord = isRecord(existing.sourceRecord)
+              ? existing.sourceRecord
+              : {};
+            const manualEdit = isRecord(sourceRecord.manualEdit)
+              ? sourceRecord.manualEdit
+              : null;
             const changedFields = Array.isArray(manualEdit?.changedFields)
-              ? manualEdit.changedFields.filter((field): field is string => typeof field === "string")
+              ? manualEdit.changedFields.filter(
+                  (field): field is string => typeof field === "string",
+                )
               : [];
-            protectedVenueFields = Object.keys(venueValues).filter((field) => changedFields.includes(field));
+            protectedVenueFields = Object.keys(venueValues).filter((field) =>
+              changedFields.includes(field),
+            );
           }
 
           let hallId: string | null = null;
           let protectedHallFields: string[] = [];
           if (hallValues?.hallKey) {
-            const [existingHall] = await tx.select().from(venueHalls).where(eq(venueHalls.hallKey, String(hallValues.hallKey))).limit(1);
+            const [existingHall] = await tx
+              .select()
+              .from(venueHalls)
+              .where(eq(venueHalls.hallKey, String(hallValues.hallKey)))
+              .limit(1);
             if (existingHall) {
               hallId = existingHall.id;
               if (existingHall.manuallyEdited) {
-                protectedHallFields = Object.keys(hallValues).filter((field) => field !== "hallKey");
+                protectedHallFields = Object.keys(hallValues).filter(
+                  (field) => field !== "hallKey",
+                );
               }
             }
           }
 
           if (venueId) {
-            const action = hallValues ? (hallId ? "update_hall" : "create_hall") : "update_venue";
+            const action = hallValues
+              ? hallId
+                ? "update_hall"
+                : "create_hall"
+              : "update_venue";
             rows.push({
               rowNumber: csvRow.rowNumber,
               hotelId: String(legacyId),
               venueName: String(venueValues.name),
               hallKey: hallValues?.hallKey ? String(hallValues.hallKey) : null,
               action,
-              manualEditProtectedFields: [...protectedVenueFields, ...protectedHallFields],
+              manualEditProtectedFields: [
+                ...protectedVenueFields,
+                ...protectedHallFields,
+              ],
             });
-            protectedCount += protectedVenueFields.length + protectedHallFields.length;
-            if (protectedVenueFields.length > 0 || protectedHallFields.length > 0) conflictCount += 1;
+            protectedCount +=
+              protectedVenueFields.length + protectedHallFields.length;
+            if (
+              protectedVenueFields.length > 0 ||
+              protectedHallFields.length > 0
+            )
+              conflictCount += 1;
             if (hallValues) {
               if (hallId) updatedHallCount += 1;
               else createdHallCount += 1;
@@ -1250,7 +1393,8 @@ export class PostgresVenueGovernanceRepository {
               hallId,
             });
           } else {
-            if (legacyRaw) throw new Error("New venues require a blank Hotel ID.");
+            if (legacyRaw)
+              throw new Error("New venues require a blank Hotel ID.");
             rows.push({
               rowNumber: csvRow.rowNumber,
               hotelId: null,
@@ -1272,7 +1416,8 @@ export class PostgresVenueGovernanceRepository {
         } catch (error) {
           rowErrors.push({
             rowNumber: csvRow.rowNumber,
-            message: error instanceof Error ? error.message : "Row validation failed.",
+            message:
+              error instanceof Error ? error.message : "Row validation failed.",
           });
         }
       }
@@ -1291,15 +1436,18 @@ export class PostgresVenueGovernanceRepository {
         rowErrors,
         operations,
       };
-      const [batch] = await tx.insert(venueImportBatches).values({
-        adminUserId: actorId,
-        fileName: input.fileName,
-        fileSha256: hash,
-        format: "csv",
-        status: "previewed",
-        summary,
-        createdAt: now,
-      }).returning();
+      const [batch] = await tx
+        .insert(venueImportBatches)
+        .values({
+          adminUserId: actorId,
+          fileName: input.fileName,
+          fileSha256: hash,
+          format: "csv",
+          status: "previewed",
+          summary,
+          createdAt: now,
+        })
+        .returning();
       if (!batch) throw new Error("CSV import preview could not be created.");
       await tx.insert(adminAuditLogs).values({
         actorUserId: actorId,
@@ -1311,24 +1459,48 @@ export class PostgresVenueGovernanceRepository {
     });
   }
 
-  private csvBatchDto(batch: typeof venueImportBatches.$inferSelect): VenueCsvImportPreviewDto {
+  private csvBatchDto(
+    batch: typeof venueImportBatches.$inferSelect,
+  ): VenueCsvImportPreviewDto {
     const summary = isRecord(batch.summary) ? batch.summary : {};
     return {
       id: batch.id,
       status: batch.status,
       fileName: batch.fileName,
       fileSha256: batch.fileSha256,
-      validRowCount: typeof summary.validRowCount === "number" ? summary.validRowCount : 0,
-      rowErrorCount: typeof summary.rowErrorCount === "number" ? summary.rowErrorCount : 0,
-      manualEditProtectedFieldCount: typeof summary.manualEditProtectedFieldCount === "number" ? summary.manualEditProtectedFieldCount : 0,
-      manualEditConflictCount: typeof summary.manualEditConflictCount === "number" ? summary.manualEditConflictCount : 0,
-      createdVenueCount: typeof summary.createdVenueCount === "number" ? summary.createdVenueCount : 0,
-      updatedVenueCount: typeof summary.updatedVenueCount === "number" ? summary.updatedVenueCount : 0,
-      createdHallCount: typeof summary.createdHallCount === "number" ? summary.createdHallCount : 0,
-      updatedHallCount: typeof summary.updatedHallCount === "number" ? summary.updatedHallCount : 0,
-      rows: Array.isArray(summary.rows) ? summary.rows as VenueCsvImportPreviewRow[] : [],
+      validRowCount:
+        typeof summary.validRowCount === "number" ? summary.validRowCount : 0,
+      rowErrorCount:
+        typeof summary.rowErrorCount === "number" ? summary.rowErrorCount : 0,
+      manualEditProtectedFieldCount:
+        typeof summary.manualEditProtectedFieldCount === "number"
+          ? summary.manualEditProtectedFieldCount
+          : 0,
+      manualEditConflictCount:
+        typeof summary.manualEditConflictCount === "number"
+          ? summary.manualEditConflictCount
+          : 0,
+      createdVenueCount:
+        typeof summary.createdVenueCount === "number"
+          ? summary.createdVenueCount
+          : 0,
+      updatedVenueCount:
+        typeof summary.updatedVenueCount === "number"
+          ? summary.updatedVenueCount
+          : 0,
+      createdHallCount:
+        typeof summary.createdHallCount === "number"
+          ? summary.createdHallCount
+          : 0,
+      updatedHallCount:
+        typeof summary.updatedHallCount === "number"
+          ? summary.updatedHallCount
+          : 0,
+      rows: Array.isArray(summary.rows)
+        ? (summary.rows as VenueCsvImportPreviewRow[])
+        : [],
       rowErrors: Array.isArray(summary.rowErrors)
-        ? summary.rowErrors as Array<{ rowNumber: number; message: string }>
+        ? (summary.rowErrors as Array<{ rowNumber: number; message: string }>)
         : [],
       createdAt: batch.createdAt.toISOString(),
       appliedAt: batch.appliedAt?.toISOString() ?? null,
@@ -1336,11 +1508,19 @@ export class PostgresVenueGovernanceRepository {
     };
   }
 
-  async listCsvImportBatches(actorId: string): Promise<VenueCsvImportPreviewDto[] | "ineligible"> {
+  async listCsvImportBatches(
+    actorId: string,
+  ): Promise<VenueCsvImportPreviewDto[] | "ineligible"> {
     const [admin] = await this.database
       .select({ id: users.id })
       .from(users)
-      .where(and(eq(users.id, actorId), eq(users.role, "admin"), eq(users.status, "active")))
+      .where(
+        and(
+          eq(users.id, actorId),
+          eq(users.role, "admin"),
+          eq(users.status, "active"),
+        ),
+      )
       .limit(1);
     if (!admin) return "ineligible";
     const batches = await this.database
@@ -1356,119 +1536,274 @@ export class PostgresVenueGovernanceRepository {
     batchId: string,
   ): Promise<VenueCsvImportPreviewDto | "ineligible" | "missing" | "conflict"> {
     return this.database.transaction(async (tx) => {
-      const [admin] = await tx.select({ id: users.id }).from(users)
-        .where(and(eq(users.id, actorId), eq(users.role, "admin"), eq(users.status, "active"))).for("update");
+      const [admin] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, actorId),
+            eq(users.role, "admin"),
+            eq(users.status, "active"),
+          ),
+        )
+        .for("update");
       if (!admin) return "ineligible";
-      const [batch] = await tx.select().from(venueImportBatches).where(eq(venueImportBatches.id, batchId)).for("update");
+      const [batch] = await tx
+        .select()
+        .from(venueImportBatches)
+        .where(eq(venueImportBatches.id, batchId))
+        .for("update");
       if (!batch) return "missing";
       if (batch.status !== "previewed") return "conflict";
       const summary = isRecord(batch.summary) ? batch.summary : {};
-      const operations = Array.isArray(summary.operations) ? summary.operations as CsvPlanOperation[] : [];
-      const beforeVenues: Array<{ id: string; values: Record<string, unknown> }> = [];
-      const beforeHalls: Array<{ id: string; values: Record<string, unknown> }> = [];
+      const operations = Array.isArray(summary.operations)
+        ? (summary.operations as CsvPlanOperation[])
+        : [];
+      const beforeVenues: Array<{
+        id: string;
+        values: Record<string, unknown>;
+      }> = [];
+      const beforeHalls: Array<{
+        id: string;
+        values: Record<string, unknown>;
+      }> = [];
       const createdVenueIds: string[] = [];
       const createdHallIds: string[] = [];
       const now = new Date();
 
       for (const operation of operations) {
         if (operation.type === "create_venue") {
-          const [createdVenue] = await tx.insert(venues).values({
-            name: String(operation.venue.name),
-            city: String(operation.venue.city),
-            area: String(operation.venue.area ?? "Unknown"),
-            category: operation.venue.category as typeof venues.$inferInsert.category,
-            guestRooms: typeof operation.venue.guestRooms === "number" ? operation.venue.guestRooms : null,
-            roomDataSource: operation.venue.roomDataSource as typeof venues.$inferInsert.roomDataSource,
-            maxEventCapacity: typeof operation.venue.maxEventCapacity === "number" ? operation.venue.maxEventCapacity : 0,
-            indicativeRateInr: typeof operation.venue.indicativeRateInr === "number" ? operation.venue.indicativeRateInr : null,
-            hasBreakoutRooms: typeof operation.venue.hasBreakoutRooms === "boolean" ? operation.venue.hasBreakoutRooms : null,
-            venueSummary: typeof operation.venue.venueSummary === "string" ? operation.venue.venueSummary : null,
-            photoUrl: typeof operation.venue.photoUrl === "string" ? operation.venue.photoUrl : null,
-            sourceStatusLabel: typeof operation.venue.sourceStatusLabel === "string" ? operation.venue.sourceStatusLabel : null,
-            sourceUrl: typeof operation.venue.sourceUrl === "string" ? operation.venue.sourceUrl : null,
-            roomsSourceUrl: typeof operation.venue.roomsSourceUrl === "string" ? operation.venue.roomsSourceUrl : null,
-            cventUrl: typeof operation.venue.cventUrl === "string" ? operation.venue.cventUrl : null,
-            createdByUserId: actorId,
-            updatedByUserId: actorId,
-            createdAt: now,
-            updatedAt: now,
-          }).returning();
-          if (!createdVenue) throw new Error("CSV venue insert returned no record.");
+          const [createdVenue] = await tx
+            .insert(venues)
+            .values({
+              name: String(operation.venue.name),
+              city: String(operation.venue.city),
+              area: String(operation.venue.area ?? "Unknown"),
+              category: operation.venue
+                .category as typeof venues.$inferInsert.category,
+              guestRooms:
+                typeof operation.venue.guestRooms === "number"
+                  ? operation.venue.guestRooms
+                  : null,
+              roomDataSource: operation.venue
+                .roomDataSource as typeof venues.$inferInsert.roomDataSource,
+              maxEventCapacity:
+                typeof operation.venue.maxEventCapacity === "number"
+                  ? operation.venue.maxEventCapacity
+                  : 0,
+              indicativeRateInr:
+                typeof operation.venue.indicativeRateInr === "number"
+                  ? operation.venue.indicativeRateInr
+                  : null,
+              hasBreakoutRooms:
+                typeof operation.venue.hasBreakoutRooms === "boolean"
+                  ? operation.venue.hasBreakoutRooms
+                  : null,
+              venueSummary:
+                typeof operation.venue.venueSummary === "string"
+                  ? operation.venue.venueSummary
+                  : null,
+              photoUrl:
+                typeof operation.venue.photoUrl === "string"
+                  ? operation.venue.photoUrl
+                  : null,
+              sourceStatusLabel:
+                typeof operation.venue.sourceStatusLabel === "string"
+                  ? operation.venue.sourceStatusLabel
+                  : null,
+              sourceUrl:
+                typeof operation.venue.sourceUrl === "string"
+                  ? operation.venue.sourceUrl
+                  : null,
+              roomsSourceUrl:
+                typeof operation.venue.roomsSourceUrl === "string"
+                  ? operation.venue.roomsSourceUrl
+                  : null,
+              cventUrl:
+                typeof operation.venue.cventUrl === "string"
+                  ? operation.venue.cventUrl
+                  : null,
+              createdByUserId: actorId,
+              updatedByUserId: actorId,
+              createdAt: now,
+              updatedAt: now,
+            })
+            .returning();
+          if (!createdVenue)
+            throw new Error("CSV venue insert returned no record.");
           createdVenueIds.push(createdVenue.id);
           if (operation.hall) {
             const hallValues = operation.hall;
-            const [createdHall] = await tx.insert(venueHalls).values({
-              venueId: createdVenue.id,
-              hallKey: String(hallValues.hallKey || `M${createdVenue.id.slice(0, 8)}-${String(createdHallIds.length + 1).padStart(3, "0")}`),
-              name: String(hallValues.name),
-              lengthFt: typeof hallValues.lengthFt === "number" ? hallValues.lengthFt : null,
-              widthFt: typeof hallValues.widthFt === "number" ? hallValues.widthFt : null,
-              heightFt: typeof hallValues.heightFt === "number" ? hallValues.heightFt : null,
-              areaSqFt: typeof hallValues.areaSqFt === "number" ? hallValues.areaSqFt : null,
-              theatre: typeof hallValues.theatre === "number" ? hallValues.theatre : null,
-              classroom: typeof hallValues.classroom === "number" ? hallValues.classroom : null,
-              banquet: typeof hallValues.banquet === "number" ? hallValues.banquet : null,
-              ushape: typeof hallValues.ushape === "number" ? hallValues.ushape : null,
-              conference: typeof hallValues.conference === "number" ? hallValues.conference : null,
-              boardroom: typeof hallValues.boardroom === "number" ? hallValues.boardroom : null,
-              cluster: typeof hallValues.cluster === "number" ? hallValues.cluster : null,
-              reception: typeof hallValues.reception === "number" ? hallValues.reception : null,
-              level: typeof hallValues.level === "string" ? hallValues.level : null,
-              divisibilityNote: typeof hallValues.divisibilityNote === "string" ? hallValues.divisibilityNote : null,
-              verificationKind: hallValues.verificationKind as typeof venueHalls.$inferInsert.verificationKind,
-              photoUrl: typeof hallValues.photoUrl === "string" ? hallValues.photoUrl : null,
-              hallSourceUrl: typeof hallValues.hallSourceUrl === "string" ? hallValues.hallSourceUrl : null,
-              cventCrosscheckUrl: typeof hallValues.cventCrosscheckUrl === "string" ? hallValues.cventCrosscheckUrl : null,
-              dataQualityNote: typeof hallValues.dataQualityNote === "string" ? hallValues.dataQualityNote : null,
-              sourceSystem: "csv_import",
-              manuallyEdited: false,
-              createdAt: now,
-              updatedAt: now,
-            }).returning();
-            if (!createdHall) throw new Error("CSV hall insert returned no record.");
+            const [createdHall] = await tx
+              .insert(venueHalls)
+              .values({
+                venueId: createdVenue.id,
+                hallKey: String(
+                  hallValues.hallKey ||
+                    `M${createdVenue.id.slice(0, 8)}-${String(createdHallIds.length + 1).padStart(3, "0")}`,
+                ),
+                name: String(hallValues.name),
+                lengthFt:
+                  typeof hallValues.lengthFt === "number"
+                    ? hallValues.lengthFt
+                    : null,
+                widthFt:
+                  typeof hallValues.widthFt === "number"
+                    ? hallValues.widthFt
+                    : null,
+                heightFt:
+                  typeof hallValues.heightFt === "number"
+                    ? hallValues.heightFt
+                    : null,
+                areaSqFt:
+                  typeof hallValues.areaSqFt === "number"
+                    ? hallValues.areaSqFt
+                    : null,
+                theatre:
+                  typeof hallValues.theatre === "number"
+                    ? hallValues.theatre
+                    : null,
+                classroom:
+                  typeof hallValues.classroom === "number"
+                    ? hallValues.classroom
+                    : null,
+                banquet:
+                  typeof hallValues.banquet === "number"
+                    ? hallValues.banquet
+                    : null,
+                ushape:
+                  typeof hallValues.ushape === "number"
+                    ? hallValues.ushape
+                    : null,
+                conference:
+                  typeof hallValues.conference === "number"
+                    ? hallValues.conference
+                    : null,
+                boardroom:
+                  typeof hallValues.boardroom === "number"
+                    ? hallValues.boardroom
+                    : null,
+                cluster:
+                  typeof hallValues.cluster === "number"
+                    ? hallValues.cluster
+                    : null,
+                reception:
+                  typeof hallValues.reception === "number"
+                    ? hallValues.reception
+                    : null,
+                level:
+                  typeof hallValues.level === "string"
+                    ? hallValues.level
+                    : null,
+                divisibilityNote:
+                  typeof hallValues.divisibilityNote === "string"
+                    ? hallValues.divisibilityNote
+                    : null,
+                verificationKind:
+                  hallValues.verificationKind as typeof venueHalls.$inferInsert.verificationKind,
+                photoUrl:
+                  typeof hallValues.photoUrl === "string"
+                    ? hallValues.photoUrl
+                    : null,
+                hallSourceUrl:
+                  typeof hallValues.hallSourceUrl === "string"
+                    ? hallValues.hallSourceUrl
+                    : null,
+                cventCrosscheckUrl:
+                  typeof hallValues.cventCrosscheckUrl === "string"
+                    ? hallValues.cventCrosscheckUrl
+                    : null,
+                dataQualityNote:
+                  typeof hallValues.dataQualityNote === "string"
+                    ? hallValues.dataQualityNote
+                    : null,
+                sourceSystem: "csv_import",
+                manuallyEdited: false,
+                createdAt: now,
+                updatedAt: now,
+              })
+              .returning();
+            if (!createdHall)
+              throw new Error("CSV hall insert returned no record.");
             createdHallIds.push(createdHall.id);
           }
           continue;
         }
 
-        const [beforeVenue] = await tx.select().from(venues).where(eq(venues.id, operation.venueId)).limit(1);
+        const [beforeVenue] = await tx
+          .select()
+          .from(venues)
+          .where(eq(venues.id, operation.venueId))
+          .limit(1);
         if (!beforeVenue) continue;
         beforeVenues.push({
           id: beforeVenue.id,
           values: {
-            name: beforeVenue.name, city: beforeVenue.city, area: beforeVenue.area, category: beforeVenue.category,
-            guestRooms: beforeVenue.guestRooms, roomDataSource: beforeVenue.roomDataSource,
-            maxEventCapacity: beforeVenue.maxEventCapacity, indicativeRateInr: beforeVenue.indicativeRateInr,
-            hasBreakoutRooms: beforeVenue.hasBreakoutRooms, venueSummary: beforeVenue.venueSummary,
-            photoUrl: beforeVenue.photoUrl, sourceStatusLabel: beforeVenue.sourceStatusLabel,
-            sourceUrl: beforeVenue.sourceUrl, roomsSourceUrl: beforeVenue.roomsSourceUrl, cventUrl: beforeVenue.cventUrl,
-            updatedByUserId: beforeVenue.updatedByUserId, updatedAt: beforeVenue.updatedAt,
+            name: beforeVenue.name,
+            city: beforeVenue.city,
+            area: beforeVenue.area,
+            category: beforeVenue.category,
+            guestRooms: beforeVenue.guestRooms,
+            roomDataSource: beforeVenue.roomDataSource,
+            maxEventCapacity: beforeVenue.maxEventCapacity,
+            indicativeRateInr: beforeVenue.indicativeRateInr,
+            hasBreakoutRooms: beforeVenue.hasBreakoutRooms,
+            venueSummary: beforeVenue.venueSummary,
+            photoUrl: beforeVenue.photoUrl,
+            sourceStatusLabel: beforeVenue.sourceStatusLabel,
+            sourceUrl: beforeVenue.sourceUrl,
+            roomsSourceUrl: beforeVenue.roomsSourceUrl,
+            cventUrl: beforeVenue.cventUrl,
+            updatedByUserId: beforeVenue.updatedByUserId,
+            updatedAt: beforeVenue.updatedAt,
           },
         });
         const venueUpdate: Record<string, unknown> = {};
         for (const [field, value] of Object.entries(operation.venue)) {
-          if (!operation.protectedVenueFields.includes(field)) venueUpdate[field] = value;
+          if (!operation.protectedVenueFields.includes(field))
+            venueUpdate[field] = value;
         }
         venueUpdate.updatedByUserId = actorId;
         venueUpdate.updatedAt = now;
-        await tx.update(venues).set(venueUpdate).where(eq(venues.id, beforeVenue.id));
+        await tx
+          .update(venues)
+          .set(venueUpdate)
+          .where(eq(venues.id, beforeVenue.id));
 
         if (operation.hall) {
           if (operation.hallId) {
-            const [beforeHall] = await tx.select().from(venueHalls).where(eq(venueHalls.id, operation.hallId)).limit(1);
+            const [beforeHall] = await tx
+              .select()
+              .from(venueHalls)
+              .where(eq(venueHalls.id, operation.hallId))
+              .limit(1);
             if (beforeHall) {
               beforeHalls.push({
                 id: beforeHall.id,
                 values: {
-                  hallKey: beforeHall.hallKey, name: beforeHall.name, lengthFt: beforeHall.lengthFt,
-                  widthFt: beforeHall.widthFt, heightFt: beforeHall.heightFt, areaSqFt: beforeHall.areaSqFt,
-                  theatre: beforeHall.theatre, classroom: beforeHall.classroom, banquet: beforeHall.banquet,
-                  ushape: beforeHall.ushape, conference: beforeHall.conference, boardroom: beforeHall.boardroom,
-                  cluster: beforeHall.cluster, reception: beforeHall.reception, level: beforeHall.level,
-                  divisibilityNote: beforeHall.divisibilityNote, verificationKind: beforeHall.verificationKind,
-                  photoUrl: beforeHall.photoUrl, hallSourceUrl: beforeHall.hallSourceUrl,
-                  cventCrosscheckUrl: beforeHall.cventCrosscheckUrl, dataQualityNote: beforeHall.dataQualityNote,
-                  archivedAt: beforeHall.archivedAt, sourceRecord: beforeHall.sourceRecord,
+                  hallKey: beforeHall.hallKey,
+                  name: beforeHall.name,
+                  lengthFt: beforeHall.lengthFt,
+                  widthFt: beforeHall.widthFt,
+                  heightFt: beforeHall.heightFt,
+                  areaSqFt: beforeHall.areaSqFt,
+                  theatre: beforeHall.theatre,
+                  classroom: beforeHall.classroom,
+                  banquet: beforeHall.banquet,
+                  ushape: beforeHall.ushape,
+                  conference: beforeHall.conference,
+                  boardroom: beforeHall.boardroom,
+                  cluster: beforeHall.cluster,
+                  reception: beforeHall.reception,
+                  level: beforeHall.level,
+                  divisibilityNote: beforeHall.divisibilityNote,
+                  verificationKind: beforeHall.verificationKind,
+                  photoUrl: beforeHall.photoUrl,
+                  hallSourceUrl: beforeHall.hallSourceUrl,
+                  cventCrosscheckUrl: beforeHall.cventCrosscheckUrl,
+                  dataQualityNote: beforeHall.dataQualityNote,
+                  archivedAt: beforeHall.archivedAt,
+                  sourceRecord: beforeHall.sourceRecord,
                   updatedAt: beforeHall.updatedAt,
                 },
               });
@@ -1478,52 +1813,127 @@ export class PostgresVenueGovernanceRepository {
                   if (field !== "hallKey") hallUpdate[field] = value;
                 }
                 hallUpdate.updatedAt = now;
-                await tx.update(venueHalls).set(hallUpdate).where(eq(venueHalls.id, beforeHall.id));
+                await tx
+                  .update(venueHalls)
+                  .set(hallUpdate)
+                  .where(eq(venueHalls.id, beforeHall.id));
               }
             }
           } else {
             const hallValues = operation.hall;
-            const [createdHall] = await tx.insert(venueHalls).values({
-              venueId: beforeVenue.id,
-              hallKey: String(hallValues.hallKey || `H${beforeVenue.legacyVenueIqId}-${String(createdHallIds.length + 1).padStart(3, "0")}`),
-              name: String(hallValues.name),
-              lengthFt: typeof hallValues.lengthFt === "number" ? hallValues.lengthFt : null,
-              widthFt: typeof hallValues.widthFt === "number" ? hallValues.widthFt : null,
-              heightFt: typeof hallValues.heightFt === "number" ? hallValues.heightFt : null,
-              areaSqFt: typeof hallValues.areaSqFt === "number" ? hallValues.areaSqFt : null,
-              theatre: typeof hallValues.theatre === "number" ? hallValues.theatre : null,
-              classroom: typeof hallValues.classroom === "number" ? hallValues.classroom : null,
-              banquet: typeof hallValues.banquet === "number" ? hallValues.banquet : null,
-              ushape: typeof hallValues.ushape === "number" ? hallValues.ushape : null,
-              conference: typeof hallValues.conference === "number" ? hallValues.conference : null,
-              boardroom: typeof hallValues.boardroom === "number" ? hallValues.boardroom : null,
-              cluster: typeof hallValues.cluster === "number" ? hallValues.cluster : null,
-              reception: typeof hallValues.reception === "number" ? hallValues.reception : null,
-              level: typeof hallValues.level === "string" ? hallValues.level : null,
-              divisibilityNote: typeof hallValues.divisibilityNote === "string" ? hallValues.divisibilityNote : null,
-              verificationKind: hallValues.verificationKind as typeof venueHalls.$inferInsert.verificationKind,
-              photoUrl: typeof hallValues.photoUrl === "string" ? hallValues.photoUrl : null,
-              hallSourceUrl: typeof hallValues.hallSourceUrl === "string" ? hallValues.hallSourceUrl : null,
-              cventCrosscheckUrl: typeof hallValues.cventCrosscheckUrl === "string" ? hallValues.cventCrosscheckUrl : null,
-              dataQualityNote: typeof hallValues.dataQualityNote === "string" ? hallValues.dataQualityNote : null,
-              sourceSystem: "csv_import",
-              manuallyEdited: false,
-              createdAt: now,
-              updatedAt: now,
-            }).returning();
-            if (!createdHall) throw new Error("CSV hall insert returned no record.");
+            const [createdHall] = await tx
+              .insert(venueHalls)
+              .values({
+                venueId: beforeVenue.id,
+                hallKey: String(
+                  hallValues.hallKey ||
+                    `H${beforeVenue.legacyVenueIqId}-${String(createdHallIds.length + 1).padStart(3, "0")}`,
+                ),
+                name: String(hallValues.name),
+                lengthFt:
+                  typeof hallValues.lengthFt === "number"
+                    ? hallValues.lengthFt
+                    : null,
+                widthFt:
+                  typeof hallValues.widthFt === "number"
+                    ? hallValues.widthFt
+                    : null,
+                heightFt:
+                  typeof hallValues.heightFt === "number"
+                    ? hallValues.heightFt
+                    : null,
+                areaSqFt:
+                  typeof hallValues.areaSqFt === "number"
+                    ? hallValues.areaSqFt
+                    : null,
+                theatre:
+                  typeof hallValues.theatre === "number"
+                    ? hallValues.theatre
+                    : null,
+                classroom:
+                  typeof hallValues.classroom === "number"
+                    ? hallValues.classroom
+                    : null,
+                banquet:
+                  typeof hallValues.banquet === "number"
+                    ? hallValues.banquet
+                    : null,
+                ushape:
+                  typeof hallValues.ushape === "number"
+                    ? hallValues.ushape
+                    : null,
+                conference:
+                  typeof hallValues.conference === "number"
+                    ? hallValues.conference
+                    : null,
+                boardroom:
+                  typeof hallValues.boardroom === "number"
+                    ? hallValues.boardroom
+                    : null,
+                cluster:
+                  typeof hallValues.cluster === "number"
+                    ? hallValues.cluster
+                    : null,
+                reception:
+                  typeof hallValues.reception === "number"
+                    ? hallValues.reception
+                    : null,
+                level:
+                  typeof hallValues.level === "string"
+                    ? hallValues.level
+                    : null,
+                divisibilityNote:
+                  typeof hallValues.divisibilityNote === "string"
+                    ? hallValues.divisibilityNote
+                    : null,
+                verificationKind:
+                  hallValues.verificationKind as typeof venueHalls.$inferInsert.verificationKind,
+                photoUrl:
+                  typeof hallValues.photoUrl === "string"
+                    ? hallValues.photoUrl
+                    : null,
+                hallSourceUrl:
+                  typeof hallValues.hallSourceUrl === "string"
+                    ? hallValues.hallSourceUrl
+                    : null,
+                cventCrosscheckUrl:
+                  typeof hallValues.cventCrosscheckUrl === "string"
+                    ? hallValues.cventCrosscheckUrl
+                    : null,
+                dataQualityNote:
+                  typeof hallValues.dataQualityNote === "string"
+                    ? hallValues.dataQualityNote
+                    : null,
+                sourceSystem: "csv_import",
+                manuallyEdited: false,
+                createdAt: now,
+                updatedAt: now,
+              })
+              .returning();
+            if (!createdHall)
+              throw new Error("CSV hall insert returned no record.");
             createdHallIds.push(createdHall.id);
           }
         }
       }
-      const afterSnapshot = { beforeVenues, beforeHalls, createdVenueIds, createdHallIds };
-      if (JSON.stringify(afterSnapshot).length > 5_242_880) throw new Error("Import snapshot exceeds the 5 MB safety limit.");
-      const [applied] = await tx.update(venueImportBatches).set({
-        status: "applied",
-        beforeSnapshot: afterSnapshot,
-        afterSnapshot: summary,
-        appliedAt: now,
-      }).where(eq(venueImportBatches.id, batch.id)).returning();
+      const afterSnapshot = {
+        beforeVenues,
+        beforeHalls,
+        createdVenueIds,
+        createdHallIds,
+      };
+      if (JSON.stringify(afterSnapshot).length > 5_242_880)
+        throw new Error("Import snapshot exceeds the 5 MB safety limit.");
+      const [applied] = await tx
+        .update(venueImportBatches)
+        .set({
+          status: "applied",
+          beforeSnapshot: afterSnapshot,
+          afterSnapshot: summary,
+          appliedAt: now,
+        })
+        .where(eq(venueImportBatches.id, batch.id))
+        .returning();
       if (!applied) throw new Error("CSV import batch could not be applied.");
       await tx.insert(adminAuditLogs).values({
         actorUserId: actorId,
@@ -1540,62 +1950,139 @@ export class PostgresVenueGovernanceRepository {
     batchId: string,
   ): Promise<VenueCsvImportPreviewDto | "ineligible" | "missing" | "conflict"> {
     return this.database.transaction(async (tx) => {
-      const [admin] = await tx.select({ id: users.id }).from(users)
-        .where(and(eq(users.id, actorId), eq(users.role, "admin"), eq(users.status, "active"))).for("update");
+      const [admin] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(
+          and(
+            eq(users.id, actorId),
+            eq(users.role, "admin"),
+            eq(users.status, "active"),
+          ),
+        )
+        .for("update");
       if (!admin) return "ineligible";
-      const [batch] = await tx.select().from(venueImportBatches).where(eq(venueImportBatches.id, batchId)).for("update");
+      const [batch] = await tx
+        .select()
+        .from(venueImportBatches)
+        .where(eq(venueImportBatches.id, batchId))
+        .for("update");
       if (!batch) return "missing";
       if (batch.status !== "applied") return "conflict";
-      const snapshot = isRecord(batch.beforeSnapshot) ? batch.beforeSnapshot : {};
-      const createdHallIds = Array.isArray(snapshot.createdHallIds) ? snapshot.createdHallIds.filter((id): id is string => typeof id === "string") : [];
-      const createdVenueIds = Array.isArray(snapshot.createdVenueIds) ? snapshot.createdVenueIds.filter((id): id is string => typeof id === "string") : [];
-      const beforeHalls = Array.isArray(snapshot.beforeHalls) ? snapshot.beforeHalls : [];
-      const beforeVenues = Array.isArray(snapshot.beforeVenues) ? snapshot.beforeVenues : [];
+      const snapshot = isRecord(batch.beforeSnapshot)
+        ? batch.beforeSnapshot
+        : {};
+      const createdHallIds = Array.isArray(snapshot.createdHallIds)
+        ? snapshot.createdHallIds.filter(
+            (id): id is string => typeof id === "string",
+          )
+        : [];
+      const createdVenueIds = Array.isArray(snapshot.createdVenueIds)
+        ? snapshot.createdVenueIds.filter(
+            (id): id is string => typeof id === "string",
+          )
+        : [];
+      const beforeHalls = Array.isArray(snapshot.beforeHalls)
+        ? snapshot.beforeHalls
+        : [];
+      const beforeVenues = Array.isArray(snapshot.beforeVenues)
+        ? snapshot.beforeVenues
+        : [];
       const now = new Date();
 
       for (const id of createdHallIds) {
-        const [hall] = await tx.select().from(venueHalls).where(eq(venueHalls.id, id)).limit(1);
-        if (hall && !this.recordEditedAfter(hall.sourceRecord, batch.appliedAt)) {
+        const [hall] = await tx
+          .select()
+          .from(venueHalls)
+          .where(eq(venueHalls.id, id))
+          .limit(1);
+        if (
+          hall &&
+          !this.recordEditedAfter(hall.sourceRecord, batch.appliedAt)
+        ) {
           await tx.delete(venueHalls).where(eq(venueHalls.id, id));
         }
       }
       for (const id of createdVenueIds) {
-        const [venue] = await tx.select().from(venues).where(eq(venues.id, id)).limit(1);
-        if (venue && !this.recordEditedAfter(venue.sourceRecord, batch.appliedAt)) {
+        const [venue] = await tx
+          .select()
+          .from(venues)
+          .where(eq(venues.id, id))
+          .limit(1);
+        if (
+          venue &&
+          !this.recordEditedAfter(venue.sourceRecord, batch.appliedAt)
+        ) {
           await tx.delete(venueHalls).where(eq(venueHalls.venueId, id));
           await tx.delete(venues).where(eq(venues.id, id));
         }
       }
       for (const entry of beforeHalls) {
-        if (!isRecord(entry) || typeof entry.id !== "string" || !isRecord(entry.values)) continue;
-        const [hall] = await tx.select().from(venueHalls).where(eq(venueHalls.id, entry.id)).limit(1);
+        if (
+          !isRecord(entry) ||
+          typeof entry.id !== "string" ||
+          !isRecord(entry.values)
+        )
+          continue;
+        const [hall] = await tx
+          .select()
+          .from(venueHalls)
+          .where(eq(venueHalls.id, entry.id))
+          .limit(1);
         if (!hall) continue;
-        if (this.recordEditedAfter(hall.sourceRecord, batch.appliedAt)) continue;
-        await tx.update(venueHalls).set(entry.values).where(eq(venueHalls.id, entry.id));
+        if (this.recordEditedAfter(hall.sourceRecord, batch.appliedAt))
+          continue;
+        await tx
+          .update(venueHalls)
+          .set(entry.values)
+          .where(eq(venueHalls.id, entry.id));
       }
       for (const entry of beforeVenues) {
-        if (!isRecord(entry) || typeof entry.id !== "string" || !isRecord(entry.values)) continue;
-        const [venue] = await tx.select().from(venues).where(eq(venues.id, entry.id)).limit(1);
+        if (
+          !isRecord(entry) ||
+          typeof entry.id !== "string" ||
+          !isRecord(entry.values)
+        )
+          continue;
+        const [venue] = await tx
+          .select()
+          .from(venues)
+          .where(eq(venues.id, entry.id))
+          .limit(1);
         if (!venue) continue;
         const restore: Record<string, unknown> = {};
-        const manualEdit = isRecord(venue.sourceRecord) && isRecord(venue.sourceRecord.manualEdit)
-          ? venue.sourceRecord.manualEdit
-          : null;
-        const changedFields = manualEdit && Array.isArray(manualEdit.changedFields)
-          ? manualEdit.changedFields.filter((field): field is string => typeof field === "string")
-          : [];
+        const manualEdit =
+          isRecord(venue.sourceRecord) &&
+          isRecord(venue.sourceRecord.manualEdit)
+            ? venue.sourceRecord.manualEdit
+            : null;
+        const changedFields =
+          manualEdit && Array.isArray(manualEdit.changedFields)
+            ? manualEdit.changedFields.filter(
+                (field): field is string => typeof field === "string",
+              )
+            : [];
         for (const [field, value] of Object.entries(entry.values)) {
-          if (field !== "updatedAt" && field !== "updatedByUserId" && !changedFields.includes(field)) restore[field] = value;
+          if (
+            field !== "updatedAt" &&
+            field !== "updatedByUserId" &&
+            !changedFields.includes(field)
+          )
+            restore[field] = value;
         }
         restore.updatedByUserId = actorId;
         restore.updatedAt = now;
         await tx.update(venues).set(restore).where(eq(venues.id, entry.id));
       }
-      const [undone] = await tx.update(venueImportBatches).set({
-        status: "undone",
-        undoneAt: now,
-        undoneByUserId: actorId,
-      }).where(eq(venueImportBatches.id, batch.id)).returning();
+      const [undone] = await tx
+        .update(venueImportBatches)
+        .set({
+          status: "undone",
+          undoneAt: now,
+          undoneByUserId: actorId,
+        })
+        .where(eq(venueImportBatches.id, batch.id))
+        .returning();
       if (!undone) throw new Error("CSV import batch could not be undone.");
       await tx.insert(adminAuditLogs).values({
         actorUserId: actorId,
@@ -1607,8 +2094,16 @@ export class PostgresVenueGovernanceRepository {
     });
   }
 
-  private recordEditedAfter(sourceRecord: unknown, appliedAt: Date | null): boolean {
-    if (!appliedAt || !isRecord(sourceRecord) || !isRecord(sourceRecord.manualEdit)) return false;
+  private recordEditedAfter(
+    sourceRecord: unknown,
+    appliedAt: Date | null,
+  ): boolean {
+    if (
+      !appliedAt ||
+      !isRecord(sourceRecord) ||
+      !isRecord(sourceRecord.manualEdit)
+    )
+      return false;
     const updatedAt = sourceRecord.manualEdit.updatedAt;
     if (typeof updatedAt !== "string") return false;
     const timestamp = new Date(updatedAt);

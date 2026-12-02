@@ -20,7 +20,9 @@ describe("VenueIQ 38-column CSV importer", () => {
     expect(parseVenueCsv("Hotel ID,Hotel Name\n1,Test")).toMatchObject({
       type: "error",
     });
-    expect(parseVenueCsv(`${venueImportCsvHeaders.join(",")}\n"unterminated`)).toMatchObject({
+    expect(
+      parseVenueCsv(`${venueImportCsvHeaders.join(",")}\n"unterminated`),
+    ).toMatchObject({
       type: "error",
     });
   });

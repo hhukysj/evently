@@ -85,7 +85,9 @@ export function AdminVenueGovernanceScreen({
   const [venues, setVenues] = useState<AdminVenueManagementDto[]>([]);
   const [overview, setOverview] = useState<AdminVenueOverviewDto | null>(null);
   const [preview, setPreview] = useState<CventImportPreviewDto | null>(null);
-  const [csvPreview, setCsvPreview] = useState<VenueCsvImportPreviewDto | null>(null);
+  const [csvPreview, setCsvPreview] = useState<VenueCsvImportPreviewDto | null>(
+    null,
+  );
   const [csvBatches, setCsvBatches] = useState<VenueCsvImportPreviewDto[]>([]);
   const [csvText, setCsvText] = useState("");
   const [csvFileName, setCsvFileName] = useState("venue-master.csv");
@@ -148,7 +150,9 @@ export function AdminVenueGovernanceScreen({
     if (user?.role !== "admin") return;
     let active = true;
     void Promise.resolve()
-      .then(() => Promise.all([loadVenueGovernance(), listCsvVenueImportBatches()]))
+      .then(() =>
+        Promise.all([loadVenueGovernance(), listCsvVenueImportBatches()]),
+      )
       .then(([data, batches]) => {
         if (!active) return;
         setClaims(data.claims);
@@ -866,7 +870,10 @@ export function AdminVenueGovernanceScreen({
 
           <section aria-labelledby="csv-import-heading">
             <h2 id="csv-import-heading">38-column CSV bulk import</h2>
-            <p>Upload a VenueIQ master export or paste CSV text. A preview performs no writes.</p>
+            <p>
+              Upload a VenueIQ master export or paste CSV text. A preview
+              performs no writes.
+            </p>
             <a
               href={`data:text/csv;charset=utf-8,%EF%BB%BF${encodeURIComponent(venueImportCsvHeaders.join(","))}`}
               download="evently-venue-master-template.csv"
@@ -882,9 +889,12 @@ export function AdminVenueGovernanceScreen({
                   const file = event.target.files?.[0];
                   if (!file) return;
                   setCsvFileName(file.name);
-                  void file.text().then(setCsvText).catch(() =>
-                    setError("Unable to read the selected CSV file."),
-                  );
+                  void file
+                    .text()
+                    .then(setCsvText)
+                    .catch(() =>
+                      setError("Unable to read the selected CSV file."),
+                    );
                 }}
               />
             </label>
@@ -908,11 +918,17 @@ export function AdminVenueGovernanceScreen({
                     .then((result) => {
                       setCsvPreview(result);
                       if (result.status === "rejected") {
-                        setError("The CSV was rejected. Review the header and row errors.");
+                        setError(
+                          "The CSV was rejected. Review the header and row errors.",
+                        );
                       }
                     })
                     .catch((reason: unknown) =>
-                      setError(reason instanceof Error ? reason.message : "CSV preview failed."),
+                      setError(
+                        reason instanceof Error
+                          ? reason.message
+                          : "CSV preview failed.",
+                      ),
                     )
                     .finally(() => setPendingId(""));
                 }}
@@ -923,8 +939,9 @@ export function AdminVenueGovernanceScreen({
             {csvPreview && (
               <div>
                 <p>
-                  Valid rows: {csvPreview.validRowCount}; row errors: {csvPreview.rowErrorCount}; manual-edit
-                  conflicts: {csvPreview.manualEditConflictCount}; protected fields:{" "}
+                  Valid rows: {csvPreview.validRowCount}; row errors:{" "}
+                  {csvPreview.rowErrorCount}; manual-edit conflicts:{" "}
+                  {csvPreview.manualEditConflictCount}; protected fields:{" "}
                   {csvPreview.manualEditProtectedFieldCount}
                 </p>
                 {csvPreview.rowErrors.length > 0 && (
@@ -939,13 +956,24 @@ export function AdminVenueGovernanceScreen({
                 {csvPreview.rows.length > 0 && (
                   <table>
                     <thead>
-                      <tr><th>Row</th><th>Venue</th><th>Hall</th><th>Action</th><th>Protected fields</th></tr>
+                      <tr>
+                        <th>Row</th>
+                        <th>Venue</th>
+                        <th>Hall</th>
+                        <th>Action</th>
+                        <th>Protected fields</th>
+                      </tr>
                     </thead>
                     <tbody>
                       {csvPreview.rows.map((row) => (
                         <tr key={row.rowNumber}>
-                          <td>{row.rowNumber}</td><td>{row.venueName}</td><td>{row.hallKey ?? "—"}</td>
-                          <td>{row.action}</td><td>{row.manualEditProtectedFields.join(", ") || "—"}</td>
+                          <td>{row.rowNumber}</td>
+                          <td>{row.venueName}</td>
+                          <td>{row.hallKey ?? "—"}</td>
+                          <td>{row.action}</td>
+                          <td>
+                            {row.manualEditProtectedFields.join(", ") || "—"}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
@@ -953,9 +981,18 @@ export function AdminVenueGovernanceScreen({
                 )}
                 <button
                   type="button"
-                  disabled={pendingId !== "" || csvPreview.status !== "previewed" || csvPreview.validRowCount === 0}
+                  disabled={
+                    pendingId !== "" ||
+                    csvPreview.status !== "previewed" ||
+                    csvPreview.validRowCount === 0
+                  }
                   onClick={() => {
-                    if (!window.confirm("Apply this validated CSV import transactionally?")) return;
+                    if (
+                      !window.confirm(
+                        "Apply this validated CSV import transactionally?",
+                      )
+                    )
+                      return;
                     setPendingId("csv-apply");
                     void applyCsvVenueImport(csvPreview.id)
                       .then((result) => {
@@ -964,7 +1001,11 @@ export function AdminVenueGovernanceScreen({
                         void reload();
                       })
                       .catch((reason: unknown) =>
-                        setError(reason instanceof Error ? reason.message : "CSV import failed."),
+                        setError(
+                          reason instanceof Error
+                            ? reason.message
+                            : "CSV import failed.",
+                        ),
                       )
                       .finally(() => setPendingId(""));
                   }}
@@ -980,13 +1021,19 @@ export function AdminVenueGovernanceScreen({
               <ul>
                 {csvBatches.map((batch) => (
                   <li key={batch.id}>
-                    {batch.fileName} — {batch.status} — {batch.validRowCount} valid / {batch.rowErrorCount} errors
+                    {batch.fileName} — {batch.status} — {batch.validRowCount}{" "}
+                    valid / {batch.rowErrorCount} errors
                     {batch.status === "applied" && (
                       <button
                         type="button"
                         disabled={pendingId !== ""}
                         onClick={() => {
-                          if (!window.confirm("Undo this entire CSV import batch? Subsequent manual edits are preserved.")) return;
+                          if (
+                            !window.confirm(
+                              "Undo this entire CSV import batch? Subsequent manual edits are preserved.",
+                            )
+                          )
+                            return;
                           setPendingId(`csv-undo-${batch.id}`);
                           void undoCsvVenueImport(batch.id)
                             .then((result) => {
@@ -995,7 +1042,11 @@ export function AdminVenueGovernanceScreen({
                               void reload();
                             })
                             .catch((reason: unknown) =>
-                              setError(reason instanceof Error ? reason.message : "CSV undo failed."),
+                              setError(
+                                reason instanceof Error
+                                  ? reason.message
+                                  : "CSV undo failed.",
+                              ),
                             )
                             .finally(() => setPendingId(""));
                         }}

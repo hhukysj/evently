@@ -325,7 +325,8 @@ describeIntegration("Venue governance PostgreSQL workflow", () => {
   });
 
   it("previews, applies, and undoes a 38-column CSV batch", async () => {
-    if (!client || !adminId || !venueId) throw new Error("Fixtures are missing.");
+    if (!client || !adminId || !venueId)
+      throw new Error("Fixtures are missing.");
     const database = drizzle(client, { schema });
     await database
       .update(venues)
@@ -370,20 +371,23 @@ describeIntegration("Venue governance PostgreSQL workflow", () => {
     expect(applied).not.toBe("ineligible");
     expect(applied).not.toBe("missing");
     expect(applied).not.toBe("conflict");
-    if (typeof applied !== "object") throw new Error("Expected applied CSV batch");
+    if (typeof applied !== "object")
+      throw new Error("Expected applied CSV batch");
     expect(applied.status).toBe("applied");
     const [afterImport] = await database
       .select({ name: venues.name, guestRooms: venues.guestRooms })
       .from(venues)
       .where(eq(venues.id, venueId));
-    if (!afterImport) throw new Error("Imported venue fixture could not be loaded.");
+    if (!afterImport)
+      throw new Error("Imported venue fixture could not be loaded.");
     expect(afterImport.name).toBe("CSV before name");
     expect(afterImport.guestRooms).toBe(120);
     const undone = await governance.undoCsvImport(adminId, preview.id);
     expect(undone).not.toBe("ineligible");
     expect(undone).not.toBe("missing");
     expect(undone).not.toBe("conflict");
-    if (typeof undone !== "object") throw new Error("Expected undone CSV batch");
+    if (typeof undone !== "object")
+      throw new Error("Expected undone CSV batch");
     expect(undone.status).toBe("undone");
   });
 
