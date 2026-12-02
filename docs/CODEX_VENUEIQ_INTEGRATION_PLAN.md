@@ -469,7 +469,12 @@ total   = (rooms + food + venue) × (1 + contingencyPercent/100)
 - Reconcile `PHASE_PLAN.md`, `README.md`, `dependencies.md`. Produce a final "what is implemented vs verified vs not verified" report.
 
 ### Phase V9 — Optional
-- Provider gallery/photo uploads (needs D-V4), social promotions with moderation, "Reduced" placement (D-V5), quotations (needs product design).
+- **Status: closed; explicitly deferred by decision and product scope.**
+- Provider gallery/photo uploads remain deferred (D-V4); use neutral placeholders only.
+- Social promotions with moderation remain deferred; no upload or moderation workflow is introduced.
+- "Reduced" supplier placement remains excluded (D-V5); use existing visible/hidden moderation only.
+- Supplier/admin quotations remain deferred pending product design.
+- No V9 migration is required. No new schema or third-party dependency is introduced.
 
 ---
 

@@ -381,3 +381,18 @@ Free plans can pause, impose quotas, limit backups, or change. Verify current pr
 - Every visible control works or is visibly disabled with a reason.
 - No secrets or sensitive fields are exposed.
 - Agent reports changed files, tests, setup steps, costs, known gaps, and exit-gate status.
+
+## VenueIQ integration phases V0-V9
+
+| Phase | Status |
+| --- | --- |
+| V0 — Reconnaissance and decisions | Closed: D-V1-D-V9 defaults are recorded. |
+| V1 — Schema, contracts, transform | Source implemented; isolated migration/seed verification remains owner-run. |
+| V2 — Venue and hall APIs/pages | Source implemented; isolated database integration verification remains owner-run. |
+| V3 — Tools | Source implemented. |
+| V4 — Event briefs | Source implemented; isolated authorization/idempotency verification remains owner-run. |
+| V5 — Supplier unification and sample data | Source implemented; isolated database verification remains owner-run. |
+| V6 — Admin venue management | Source implemented; isolated database verification remains owner-run. |
+| V7 — CSV import/export | Source implemented; XLSX remains deferred for dependency approval. |
+| V8 — Synchronization hardening | Source and static verification reconciled; staging, database, backup, security, and Playwright production gates remain outstanding. |
+| V9 — Optional deferred features | Closed as deferred: gallery/photo storage (D-V4), social promotion moderation, reduced placement (D-V5), and quotations. No migration or dependency added. |

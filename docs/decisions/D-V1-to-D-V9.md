@@ -16,4 +16,12 @@ where that plan explicitly asks for it.
 | D-V8     | Ship CSV first; evaluate and obtain approval for an XLSX dependency before implementation.                         |
 | D-V9     | Confirm Cvent retention terms with the owner; retain source-system identification so imported data can be removed. |
 
-No new third-party dependencies are introduced by Phase V6.
+No new third-party dependencies are introduced by the VenueIQ integration.
+
+## Phase close status
+
+V0-V8 integration work is source-present and remains subject to the isolated
+database verification gates documented in the phase plan. V9 is closed as a
+deferred optional phase: D-V4 media storage, D-V5 reduced placement, and
+quotations remain outside the approved implementation scope. No V9 migration
+or dependency was added.
